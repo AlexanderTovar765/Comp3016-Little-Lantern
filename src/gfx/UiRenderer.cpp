@@ -30,11 +30,11 @@ UiRenderer::~UiRenderer() {
 
 void UiRenderer::begin(glm::ivec2 screenSize) {
     m_screen = glm::vec2(screenSize);
-    m_vertices.clear(); // keeps its memory, so later frames don't reallocate
+    m_vertices.clear(); // This part of the code is for keeping its memory, so later frames don't reallocate
 }
 
 void UiRenderer::rect(float x, float y, float w, float h, const glm::vec4& c) {
-    // Two triangles per rectangle.
+    // This part of the code sets two triangles per rectangle.
     const UiVertex a{{x, y}, c}, b{{x + w, y}, c}, d{{x + w, y + h}, c}, e{{x, y + h}, c};
     m_vertices.insert(m_vertices.end(), {a, b, d, a, d, e});
 }
@@ -57,7 +57,7 @@ void UiRenderer::text(const std::string& str, float x, float y, float pixel, con
     for (char ch : str) {
         if (const char* const* rows = pixelfont::glyph(ch)) {
             for (int row = 0; row < pixelfont::kGlyphHeight; ++row) {
-                // Row 0 is the top of the glyph, but y grows upwards on screen.
+                // This part of the code is so row 0 is the top of the glyph, but y grows upwards on screen.
                 const float py = y + static_cast<float>(pixelfont::kGlyphHeight - 1 - row) * pixel;
                 for (int col = 0; col < pixelfont::kGlyphWidth; ++col) {
                     if (rows[row][col] == '#') {
@@ -82,7 +82,7 @@ void UiRenderer::end() {
     }
     glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
     if (m_vertices.size() > m_capacity) {
-        m_capacity = m_vertices.size() * 2; // grow with headroom
+        m_capacity = m_vertices.size() * 2; // this part of the code makes frames grow with headroom
         glBufferData(GL_ARRAY_BUFFER, m_capacity * sizeof(UiVertex), nullptr, GL_DYNAMIC_DRAW);
     }
     glBufferSubData(GL_ARRAY_BUFFER, 0, m_vertices.size() * sizeof(UiVertex), m_vertices.data());
@@ -103,4 +103,4 @@ void UiRenderer::end() {
     glEnable(GL_DEPTH_TEST);
 }
 
-} // namespace sr
+} // This part of the code is for namespace sr
