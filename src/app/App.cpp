@@ -5,6 +5,7 @@
 
 #include <GLFW/glfw3.h>
 #include <glad/glad.h>
+#include <glm/gtc/constants.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
 #include <algorithm>
@@ -174,6 +175,14 @@ void App::generate(uint32_t seed) {
     m_options.seed = seed;
     m_level = m_generator.generate(seed, m_run.levelNumber());
     m_decor = placeDecorations(m_level);
+    // Lay out every platform's planks once; each frame only moves them.
+    m_pieces.clear();
+    size_t pieceCount = 0;
+    for (size_t i = 0; i < m_level.platforms.size(); ++i) {
+        m_pieces.push_back(buildPlatformPieces(m_level.platforms[i], seed * 131u + static_cast<uint32_t>(i)));
+        pieceCount += m_pieces.back().size();
+    }
+    std::printf("  built from %zu planks\n", pieceCount);
     std::printf("Level %d (seed %u): %zu platforms, %zu crystal spots%s\n", m_level.levelNumber, seed,
                 m_level.platforms.size(), m_level.crystals.size(), m_level.hasBranch() ? ", bonus path" : "");
 
@@ -578,6 +587,29 @@ void App::fixedUpdate(float dt) {
     }
 }
 
+// Cosy pass: a platform made of real planks. Each plank is the shared plank mesh, moved
+// to its place and scaled from the mesh's size to its own; everything is relative to the
+// platform's centre, so the planks move, grow and shrink with it.
+void App::addPlatformPieces(RenderScene& s, size_t i, const glm::vec4& tint, float size, float alpha) const {
+    const PlatformDesc& p = m_level.platforms[i];
+    const glm::vec3 centre = m_world->platformCentre(i, alpha);
+    const glm::mat4 base = glm::scale(glm::translate(glm::mat4(1.0f), centre), glm::vec3(size));
+
+    const bool ice = p.type == PlatformType::Ice;
+    // How strongly the type's colour shows: plain platforms stay natural wood and stone,
+    // special ones are painted so you can tell them apart at a glance.
+    const float paint = p.type == PlatformType::Normal ? 0.2f : 0.5f;
+    const glm::vec3 wood = glm::mix(glm::vec3(0.62f, 0.42f, 0.25f), glm::vec3(tint) * 0.9f, paint);
+
+    for (const PlatformPiece& piece : m_pieces[i]) {
+        const glm::mat4 model = glm::scale(glm::translate(base, piece.offset), piece.size / kPlankSize);
+        PlatformDraw d{model, glm::vec4(wood * piece.tone, 1.0f)};
+        d.textureOrigin = p.centre + piece.offset;
+        d.surface = ice ? 7.0f : 4.0f;
+        s.planks.push_back(d);
+    }
+}
+
 RenderScene App::buildScene(float time, float alpha) const {
     RenderScene s;
     const float aspect = m_window.aspect();
@@ -605,11 +637,16 @@ RenderScene App::buildScene(float time, float alpha) const {
             s.models.push_back(cloud);
             continue;
         }
-        PlatformDraw d{model, platformColour(p, i)};
-        d.color = glm::mix(d.color, glm::vec4(1.0f, 0.35f, 0.25f, 1.0f), 0.55f * warning);
-        d.textureOrigin = p.centre; // keeps the texture still on the platform as it moves
-        d.surface = p.type == PlatformType::Ice ? 2.0f : p.type == PlatformType::Crumbling ? 3.0f : 0.0f;
-        s.platforms.push_back(d);
+        const glm::vec4 tint = glm::mix(platformColour(p, i), glm::vec4(1.0f, 0.35f, 0.25f, 1.0f), 0.55f * warning);
+        if (i >= m_pieces.size() || m_pieces[i].empty()) {
+            // Crates: one box, drawn as a crate in the shader.
+            PlatformDraw d{model, tint};
+            d.textureOrigin = p.centre; // keeps the texture still on the platform as it moves
+            d.surface = 3.0f;
+            s.platforms.push_back(d);
+            continue;
+        }
+        addPlatformPieces(s, i, tint, size, alpha);
     }
 
     // Player: the scavenger, turned to face where it's going. Its position is blended
@@ -850,8 +887,9 @@ void App::updateTitle(float frameDt) {
     char buf[256];
     // The HUD shows the game state now; the title shows performance, for testing optimisations.
     const RenderStats& st = m_renderer->stats();
-    std::snprintf(buf, sizeof(buf), "Little Lantern | level %d | seed %u | %.0f fps | %d draw calls | platforms drawn %d/%d | models drawn %d/%d%s%s%s",
+    std::snprintf(buf, sizeof(buf), "Little Lantern | level %d | seed %u | %.0f fps | %d draw calls | platforms drawn %d/%d | planks %d/%d | models drawn %d/%d%s%s%s",
                   m_run.levelNumber(), m_options.seed, m_titleFrames / m_titleTimer, st.drawCalls, st.platformsDrawn, st.platformsTotal,
+                  st.piecesDrawn, st.piecesTotal,
                   st.modelsDrawn, st.modelsTotal, m_frustumCulling ? "" : " | culling OFF",
                   m_shadows ? "" : " | shadows OFF", m_freeCamera ? " | FREE CAMERA" : "");
     m_window.setTitle(buf);
@@ -980,9 +1018,9 @@ int App::run() {
         if (lastSmokeFrame) {
             const RenderStats& st = m_renderer->stats();
             std::printf("Smoke test finished: level %d, %d frames, %d falls, %d lives, %d/%d crystals | last frame: %d draw calls, "
-                        "platforms drawn %d/%d, models drawn %d/%d\n", m_level.levelNumber, m_frame, m_falls, m_run.lives(),
-                        m_world->collectedCount(), m_world->totalCrystals(), st.drawCalls,
-                        st.platformsDrawn, st.platformsTotal, st.modelsDrawn, st.modelsTotal);
+                        "platforms drawn %d/%d, planks %d/%d, models drawn %d/%d\n", m_level.levelNumber, m_frame, m_falls,
+                        m_run.lives(), m_world->collectedCount(), m_world->totalCrystals(), st.drawCalls,
+                        st.platformsDrawn, st.platformsTotal, st.piecesDrawn, st.piecesTotal, st.modelsDrawn, st.modelsTotal);
             break;
         }
     }

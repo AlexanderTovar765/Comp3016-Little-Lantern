@@ -14,6 +14,7 @@
 #include "game/Primitives.h"
 #include "game/HighScores.h"
 #include "game/Decor.h"
+#include "game/PlatformKit.h"
 #include "game/Lighthouse.h"
 #include "game/Pendulum.h"
 #include "game/Story.h"
@@ -1038,6 +1039,77 @@ TEST(decorations_stand_on_the_right_platforms) {
     }
     // About one in three of the big ordinary platforms gets a lamp post.
     CHECK(lampPosts > bigNormal / 5 && lampPosts < bigNormal / 2);
+}
+
+TEST(chamfered_box_is_closed_and_faces_outwards) {
+    const glm::vec3 half(0.5f, 0.04f, 0.14f);
+    const MeshData m = primitives::chamferedBox(half, 0.014f);
+    CHECK(m.indices.size() % 3 == 0);
+    CHECK(m.indices.size() == (6 * 2 + 12 * 2 + 8) * 3u); // 6 faces, 12 bevelled edges, 8 corners
+    for (const Vertex& v : m.vertices) {
+        CHECK(std::abs(v.position.x) <= half.x + 1e-5f && std::abs(v.position.y) <= half.y + 1e-5f &&
+              std::abs(v.position.z) <= half.z + 1e-5f);
+        CHECK_NEAR(glm::length(v.normal), 1.0f, 1e-4f);
+    }
+    // Every triangle is wound to face the same way as its normal, and away from the centre.
+    for (size_t i = 0; i < m.indices.size(); i += 3) {
+        const Vertex& a = m.vertices[m.indices[i]];
+        const Vertex& b = m.vertices[m.indices[i + 1]];
+        const Vertex& c = m.vertices[m.indices[i + 2]];
+        const glm::vec3 n = glm::cross(b.position - a.position, c.position - a.position);
+        CHECK(glm::dot(n, a.normal) > 0.0f);
+        CHECK(glm::dot(a.normal, (a.position + b.position + c.position) / 3.0f) > 0.0f);
+    }
+}
+
+TEST(plank_platforms_are_one_deck_of_planks) {
+    const LevelGenerator gen{JumpPhysics{}};
+    for (uint32_t seed = 1; seed <= 40; ++seed) {
+        const LevelDesc level = gen.generate(seed, 1 + static_cast<int>(seed % 6));
+        for (size_t i = 0; i < level.platforms.size(); ++i) {
+            const PlatformDesc& p = level.platforms[i];
+            const auto pieces = buildPlatformPieces(p, seed * 131u + static_cast<uint32_t>(i));
+            if (!builtFromPieces(p.type)) {
+                CHECK(pieces.empty()); // crates and clouds are drawn differently
+                continue;
+            }
+            // What you see is what you stand on: the platform is exactly one plank thick.
+            CHECK_NEAR(p.halfExtents.y * 2.0f, kDeckThickness, 1e-5f);
+            CHECK(pieces.size() == buildPlatformPieces(p, seed * 131u + static_cast<uint32_t>(i)).size());
+            CHECK(pieces.size() >= 2);
+            float deckWidth = 0.0f, highestTop = -1e9f;
+            for (const PlatformPiece& piece : pieces) {
+                const glm::vec3 half = piece.size * 0.5f;
+                CHECK(std::abs(piece.offset.x) + half.x <= p.halfExtents.x + 0.08f); // small overhang at the ends
+                CHECK(std::abs(piece.offset.y) + half.y <= p.halfExtents.y + 1e-4f);
+                CHECK(std::abs(piece.offset.z) + half.z <= p.halfExtents.z + 1e-4f);
+                CHECK(piece.size.y > kDeckThickness * 0.9f); // thick boards, not thin slats
+                CHECK(piece.tone > 0.7f && piece.tone < 1.2f);
+                deckWidth += piece.size.z + kPlankGap;
+                highestTop = std::max(highestTop, piece.offset.y + half.y);
+            }
+            CHECK_NEAR(deckWidth, 2.0f * p.halfExtents.z, 1e-3f); // the deck covers the whole top...
+            CHECK_NEAR(highestTop, p.halfExtents.y, 1e-4f);       // ...level with where the player stands
+        }
+    }
+}
+
+TEST(thinning_the_decks_keeps_every_platform_top) {
+    // makeDecksThin runs at the end of generation; the tops (which every jump was worked
+    // out from) must not move, only the box underneath gets thinner.
+    LevelDesc level;
+    PlatformDesc normal;
+    normal.type = PlatformType::Normal;
+    normal.centre = {0.0f, 2.0f, 0.0f};
+    normal.halfExtents = {1.5f, 0.6f, 1.5f};
+    PlatformDesc crate = normal;
+    crate.type = PlatformType::Crumbling;
+    level.platforms = {normal, crate};
+    const float topBefore = normal.top();
+    makeDecksThin(level);
+    CHECK_NEAR(level.platforms[0].top(), topBefore, 1e-5f);
+    CHECK_NEAR(level.platforms[0].halfExtents.y, kDeckThickness * 0.5f, 1e-5f);
+    CHECK_NEAR(level.platforms[1].halfExtents.y, 0.6f, 1e-5f); // crates keep their size
 }
 
 } // This part of the code is for the namespace

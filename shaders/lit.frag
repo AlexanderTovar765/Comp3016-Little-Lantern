@@ -12,6 +12,8 @@ in VS_OUT {
     vec4 color;
     vec3 texPos;
     flat float surface;
+    vec3 meshPos;
+    flat vec3 pieceId;
 } fs;
 
 out vec4 FragColor;
@@ -26,6 +28,9 @@ const int MAT_GLOW      = 3; // pure added light: halos and lighthouse beams (ad
 const float SURFACE_CLOUD = 1.0;
 const float SURFACE_ICE   = 2.0; // frosty planks
 const float SURFACE_CRATE = 3.0; // wobbly crates (crumbling platforms)
+// Cosy pass, real geometry: platforms built from separate plank meshes
+const float SURFACE_PLANK  = 4.0; // a wooden deck plank
+const float SURFACE_FROSTY = 7.0; // a frosty plank (ice platforms)
 
 uniform int   uMaterial;
 uniform float uSaturation;    // 1 = normal colour, 0 = greyscale (a locked portal)
@@ -124,6 +129,29 @@ vec3 mossAndFlowers(vec3 albedo, vec3 pos, float rim) {
     return albedo;
 }
 
+// One real plank (a separate mesh; fs.meshPos runs -0.5..0.5 along it). Grain streaks along
+// its length, a few darker growth rings, two nail heads at each end of the top, and on
+// some planks a little moss and a flower or two creeping in at the ends.
+vec3 plankWood(vec3 base, vec3 n, out float ends) {
+    float seed = hash(fs.pieceId.xz * 3.7 + fs.pieceId.y);
+    vec3 m = fs.meshPos;
+    float grain = texture(uDetailTex, vec2(m.x * 0.6 + seed * 9.0, (m.z + m.y) * 2.4)).r;
+    float rings = 0.5 + 0.5 * sin((m.z * 40.0 + m.y * 30.0) + 6.0 * texture(uDetailTex, vec2(m.x * 0.25 + seed, 0.3)).r);
+    vec3 wood = base * (0.78 + 0.34 * grain) * (0.9 + 0.1 * rings);
+    ends = smoothstep(0.36, 0.5, abs(m.x));
+    float topFace = step(0.9, n.y);
+    // Nail heads: two at each end of the top face.
+    vec2 nail = vec2(abs(m.x) - 0.45, abs(m.z) - 0.075);
+    float nails = (1.0 - smoothstep(0.008, 0.013, length(nail))) * topFace;
+    wood = mix(wood, vec3(0.20, 0.17, 0.16), nails);
+    // Moss creeping in at one end of about a third of the planks.
+    if (seed > 0.66 && topFace > 0.5) {
+        float side = seed > 0.83 ? 1.0 : -1.0; // which end
+        wood = mossAndFlowers(wood, fs.texPos, ends * step(0.0, m.x * side));
+    }
+    return wood;
+}
+
 vec3 triplanar(sampler2D tex, vec3 pos, vec3 n, float scale) {
     vec3 w = pow(abs(n), vec3(4.0));
     w /= (w.x + w.y + w.z);
@@ -182,7 +210,27 @@ void main() {
     float top = smoothstep(0.6, 0.9, n.y);                         // 1 on a platform's upward face
     float rim = 1.0 - smoothstep(0.03, 0.14, min(e.x, e.y));       // 1 at the edge of a face
 
-    if (uMaterial == MAT_STONE && fs.surface > SURFACE_CRATE - 0.5) {
+    if (uMaterial == MAT_STONE && fs.surface > SURFACE_PLANK - 0.5) {
+        // Cosy pass, real geometry. Each plank is its own chamfered mesh, so the gaps,
+        // bevels and uneven boards are actual shape, lit and shadowed properly.
+        // fs.color already holds the plank's wood colour, type tint and shade.
+        float s = fs.surface;
+        float bevel = 1.0 - edge; // flat faces have uv 0..1; the bevel strips have uv 0
+        if (s > SURFACE_FROSTY - 0.5) {
+            float ends;
+            vec3 wood = plankWood(albedo, n, ends);
+            float frost = 0.55 + 0.25 * texture(uDetailTex, fs.texPos.xz * 0.8).r;
+            albedo = mix(wood, vec3(0.88, 0.95, 1.0), frost * (0.4 + 0.6 * top));
+            float h = hash(floor(fs.texPos.xz / 0.05));
+            albedo += vec3(step(0.985, h) * (0.5 + 0.5 * sin(uTime * 3.0 + h * 60.0)) * top) * 1.5;
+            specStrength = 1.1;
+            shininess = 110.0;
+        } else {
+            float ends;
+            albedo = plankWood(albedo, n, ends);
+            albedo *= mix(1.0, 0.82, bevel); // rounded-over edges a touch darker, like end grain
+        }
+    } else if (uMaterial == MAT_STONE && fs.surface > SURFACE_CRATE - 0.5) {
         // Crate: light wood on every face, with a darker frame round the edge and a
         // diagonal brace across it.
         vec2 uv = fs.uv;

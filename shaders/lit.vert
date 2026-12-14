@@ -24,6 +24,8 @@ out VS_OUT {
     vec4 color;
     vec3 texPos;        // position used for texturing: fixed to the platform, even while it moves
     flat float surface; // 0 = stone, 1 = cloud, 2 = ice
+    vec3 meshPos;       // the vertex in the mesh's own space: lets wood grain run along each plank
+    flat vec3 pieceId;  // the piece's resting centre: a different "random" look for every plank
 } vs;
 
 void main() {
@@ -41,6 +43,8 @@ void main() {
     // Using the plain world position made textures slide across moving platforms.
     vs.texPos = uInstanced ? world.xyz - model[3].xyz + aInstanceExtra.xyz : world.xyz;
     vs.surface = uInstanced ? aInstanceExtra.w : 0.0;
+    vs.meshPos = aPosition;
+    vs.pieceId = uInstanced ? aInstanceExtra.xyz : vec3(0.0);
 
     gl_Position = uViewProj * world;
 }

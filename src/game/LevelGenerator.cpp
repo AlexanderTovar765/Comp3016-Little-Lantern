@@ -1,4 +1,5 @@
 #include "game/LevelGenerator.h"
+#include "game/PlatformKit.h"
 
 #include <algorithm>
 #include <cmath>
@@ -310,6 +311,9 @@ LevelDesc LevelGenerator::generate(uint32_t seed, int levelNumber) const {
     if (rng.chance(s.branchChance)) {
         addBranch(level, rng, m_physics, s);
     }
+
+    // Cosy pass: plank platforms are one plank thick (their tops don't move).
+    makeDecksThin(level);
 
     float lowest = 0.0f;
     for (const PlatformDesc& p : level.platforms) {

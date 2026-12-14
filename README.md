@@ -98,15 +98,27 @@ Once the character was redesigned to be friendly, the darker "last scavenger in 
 | Area | What changed | Where |
 |---|---|---|
 | **Story and wording** | A warm intro (the sky folk, lighthouses guiding everyone home, little sparks drifting away), gentle relit lines ("a kettle is whistling somewhere nearby"), and softer words everywhere: "your lantern flickered out", "WHOOPS! 2 lanterns left", "Goodnight – the lights rest for tonight" | `game/Story.cpp`, `app/Hud.cpp`, `app/Menus.cpp`, `App.cpp` |
-| **Homely platforms** | Wooden plank tops on warm stone, with moss and tiny pink, yellow and white flowers round each rim; softer platform colours | `woodPlanks` and `mossAndFlowers` in `shaders/lit.frag` |
+| **Homely platforms** | Platforms are **built from real geometry**: each is a raft of thick, separate wooden planks (bevelled edges, gaps between the boards, slightly uneven lengths, nail heads, moss and tiny flowers creeping in at some plank ends). Plain platforms are natural wood; special ones are painted in their type's colour. See [Planks: real geometry](#planks-real-geometry) below | `game/PlatformKit` (layout, tested), `primitives::chamferedBox`, `App::addPlatformPieces`, plank surfaces in `shaders/lit.frag` |
 | | Crumbling platforms are **wobbly crates** (light wood with a dark frame and a diagonal brace) | `SURFACE_CRATE` in `lit.frag` |
 | | Cloud platforms are **fluffy clouds** made of overlapping puffs, drawn as a model filling the same box as the collider | `cloud_puff.obj`, `App::buildScene` |
-| | Ice is **frosty planks** that glitter | `SURFACE_ICE` in `lit.frag` |
+| | Ice is **frosty planks** that glitter | `SURFACE_FROSTY` in `lit.frag` |
 | | **Lamp posts** on about a third of the bigger platforms, and **bunting** along the start and goal platforms (built from short garland pieces, so long edges get more flags rather than stretched ones) | `game/Decor` (placement, tested), `lamp_post.obj`, `bunting*.obj` |
 | **Kinder falls** | A tumble brings a **puff of little clouds** at the checkpoint and a bouncy pop back into shape. Lives are **little lantern icons** (a new `%` pixel-font glyph), and the extra-life pick-up is a **spare lantern** | `App::loseLife`, `util/PixelFont.cpp` |
 | **Softer UI** | **Rounded, warm panels** and cream text throughout. Rounded corners are done in the UI fragment shader with a **signed distance function** (each vertex knows its position inside its rectangle), so the whole UI is still **one draw call**. The lighthouse's fuel is a **candle** that burns down, with a flickering flame | `gfx/UiRenderer` (`roundRect`), `shaders/ui.vert`, `shaders/ui.frag`, `app/Hud.cpp` |
 
 The models are generated like the others, in `make_cozy_decor` in `tools/gen_assets.py`. Making them also fixed a small bug in the smooth-surface helper: at the very top of a rounded shape the normal had no direction and came out as zero, which showed as a dark spot. It now points straight out from the shape there (this also fixed tiny spots on the character's hood and eyes).
+
+#### Planks: real geometry
+
+![thick plank platforms](docs/planks.png)
+
+The first version of the cosy platforms *painted* planks onto plain boxes in the fragment shader. They looked flat up close: no real gaps, and the boards never caught the light differently. Now every platform is **built from pieces**:
+
+- **Planks.** One plank mesh (`primitives::chamferedBox`: 6 faces, 12 bevelled edges and 8 corner triangles, so edges catch the light) is reused for every board. `PlatformKit` lays thick boards side by side across the platform, each slightly longer or shorter than the next, with the occasional one sitting a hair low.
+- **One plank thick.** `makeDecksThin` runs at the end of level generation and makes every plank platform exactly one plank thick, so what you see is what you stand on and bump into. It keeps each platform's top where it was, and the generator works out every jump from the tops, so all the jumps are unchanged (the existing reachability tests still pass).
+- **Earlier version, playtested and dropped.** A first version also built brick walls under each deck (about 3,500 bricks a level, staggered courses turning the corners). After seeing it in the demo video I decided the brick base wasn't needed: lighter rafts of thicker planks fit the floating-in-the-clouds look better, and the platforms got simpler.
+
+A level has about **250 to 320 planks**. They are all one instance of a shared mesh, so they are drawn with **one instanced draw call per pass** (see [Performance](#performance)). Each plank is placed relative to its platform's centre every frame, so planks move, lift and shrink with their platform. The shader gets the plank's own mesh coordinates, so the wood grain runs along each plank and the nails and moss sit at its ends. Crates and clouds are still drawn as before.
 
 ### Lightkeeper update (identity and narrative)
 
@@ -176,7 +188,7 @@ Options: `--seed N`, `--width W --height H`, `--no-vsync`, `--screen title|instr
 
 ## Testing
 
-`sr_tests` (run with `ctest --output-on-failure`) has 50 tests and about 32,300 checks. They cover:
+`sr_tests` (run with `ctest --output-on-failure`) has 53 tests and about 93,000 checks. They cover:
 - AABB maths, the jump-reach formula, generator determinism, **every jump in 500 seeds being reachable**, no overlapping platforms, level structure, cube winding, the fly camera
 - *(milestone 2)* landing exactly on a platform, walls stopping movement, push-out from overlaps, the player settling on the ground, **jump height matching the formula**, short hops when jump is released early, coyote time, riding a moving platform, and the orbit camera's limits
 - *(milestone 2.5)* moving-platform movement matching the reported deltas, static platforms never moving, **the player staying on a generated moving platform for 5 seconds**, and a bounce reaching the predicted height
@@ -185,6 +197,7 @@ Options: `--seed N`, `--width W --height H`, `--no-vsync`, `--screen title|instr
 - *(milestone 5)* frustum culling keeping boxes in view, culling boxes behind, beside and beyond the camera, and keeping boxes that only partly reach into view; the crystal icon glyph
 - *(playtest round 1)* the camera facing along the path; lives, score and game over; **new platform types appearing only from their level, and always on it**; longer levels; **side-path jumps reachable both ways** with the heart at the end; crumbling platforms falling and returning; **clouds only vanishing after flickering, and never solid while invisible**; lifts counting as reachable at their best height; ice making the player slide; **the high-score table staying in order, capped at 10, ignoring scores of 0, and surviving a save and load** (including a damaged file). The reachability, overlap and crystal tests now run over levels 1–6
 - *(cosy pass)* decorations standing on their own platform's top, **lamp posts only in the corners of big ordinary platforms** (about a third of them), bunting only on the start and goal platforms, and the same level always getting the same decorations; the new lantern glyph
+- *(cosy pass, planks)* the **chamfered box** mesh being closed, with every triangle facing outwards and matching its normal; on 40 generated levels, every plank platform being **exactly one plank thick**, **every plank fitting inside its platform**, the deck covering the whole top and sitting **exactly at the height the player stands on**, the layout being repeatable, and crates and clouds getting no planks; thinning a platform **keeping its top** (and leaving crates alone)
 - *(milestone 1.5)* the lantern's pendulum hanging still at rest, swinging back when speeding up forwards (and holding the expected angle), overshooting and then settling within 2 seconds, swinging the other way when moving sideways, and never passing its limit
 - *(Lightkeeper update)* **the lighthouse burning down, going out exactly once and being rekindled**, never holding more than full fuel, longer levels getting more fuel; **an ignited lighthouse never going out or burning fuel**, and being fully lit after the ignition time; **every character in the story text existing in the pixel font**, and the relit lines repeating after the last one
 The game logic (`sr_core`) contains no OpenGL, which is why it can be tested without a window.
@@ -198,6 +211,8 @@ The game logic (`sr_core`) contains no OpenGL, which is why it can be tested wit
 Two optimisations from the proposal are built in, and both can be checked live: **F5** toggles frustum culling, and the window title shows the FPS, draw calls and how many platforms and models were drawn.
 
 **Instanced rendering.** All the platforms share one cube mesh. Instead of one draw call each, their transforms and colours go into one buffer and are drawn with a single `glDrawElementsInstancedBaseInstance` call. That is **1 call instead of 22 in each pass** (shadow pass and main pass), so 2 calls instead of 44 per frame. Levels now have 25 to 33 platforms plus side paths, and it is still 1 call per pass.
+
+*Cosy pass (planks):* the instance buffer now holds two groups (box platforms such as crates, and planks). Each group is listed twice, once with every instance for the shadow pass and once with only the visible ones for the main pass. A level's **250 to 320 planks** take **1 draw call per pass**. Drawn one at a time they would take over 500 calls a frame. Culling works on every plank too: on seed 3, level 2, at frame 120, it drew 185 of 261 planks. The window title shows this as "planks drawn/total".
 
 **Frustum culling.** Each frame the six planes of the camera's view volume are extracted from the view-projection matrix (Gribb–Hartmann), and every platform's and model's box is tested against them. Only visible platforms go into the instance buffer for the main pass. The shadow pass still draws every platform, because one outside the view can still cast a shadow into it.
 
@@ -216,7 +231,7 @@ When the level is in view nothing can be skipped. Facing away, the main pass dra
 
 *These were measured before playtest round 1 (commit `628c97d`). Since then the scripted run starts facing along the path, and level 1 has 25 platforms. At frame 300 on seed 1, culling now draws 14 of 25 platforms and 5 of 9 models (28 draw calls, against 32 with culling off).*
 
-*Cosy pass: the decorations (lamp posts, bunting, cloud puffs) and the character's separate parts add draw calls, because each model part is drawn on its own: at frame 120 on seed 1 the scene now takes about 160 draw calls (it was about 80). That is still far below what a GPU handles easily, but the bunting pieces are an obvious next candidate for instanced rendering, like the platforms.*
+*Cosy pass: the decorations (lamp posts, bunting, cloud puffs) and the character's separate parts add draw calls, because each model part is drawn on its own: at frame 120 on seed 1 the scene now takes about 160 draw calls (it was about 80). The planks added later only cost 2 more (they are instanced). That is still far below what a GPU handles easily, but the bunting pieces are an obvious next candidate for instanced rendering, like the platforms.*
 
 **Frame rate on my machine** (Release build, run with `--no-vsync` so the frame rate isn't capped at the monitor's refresh rate; FPS read from the title bar, averaged over about 10 seconds):
 
@@ -259,7 +274,7 @@ src/
   gfx/    Shader, Mesh, Model (Assimp), Texture, ShadowMap, Renderer, UiRenderer
   audio/  IAudio + irrKlang and silent versions
   game/   (no OpenGL) LevelGenerator (platform types by level, side paths), Level (moving, crumbling and cloud platforms,
-          crystals, hearts, portal), RunState (lives and score), HighScores (top 10, saved to a file), Lighthouse (fuel and ignition), Pendulum (the lantern's swing), Decor (where lamp posts and bunting go),
+          crystals, hearts, portal), RunState (lives and score), HighScores (top 10, saved to a file), Lighthouse (fuel and ignition), Pendulum (the lantern's swing), Decor (where lamp posts and bunting go), PlatformKit (the planks each platform is built from),
           Story (all the story text), Physics (JumpPhysics + collision), Frustum, Player,
           OrbitCamera, FlyCamera, Primitives, AABB
   util/   Resource path lookup, PixelFont, Perlin noise, procedural textures
@@ -364,6 +379,10 @@ classDiagram
             <<functions>>
             +placeDecorations(level)
         }
+        class PlatformKit {
+            <<functions>>
+            +buildPlatformPieces(platform, salt)
+        }
         class Story {
             <<namespace>>
             +intro()
@@ -397,6 +416,7 @@ classDiagram
     App *-- HighScoreTable
     App *-- Lighthouse
     App ..> Decor : lamp posts, bunting
+    App ..> PlatformKit : planks
     App ..> Story
     App *-- OrbitCamera
     App *-- FlyCamera

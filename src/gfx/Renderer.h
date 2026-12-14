@@ -51,6 +51,8 @@ struct RenderStats {
     int drawCalls = 0;
     int platformsDrawn = 0;
     int platformsTotal = 0;
+    int piecesDrawn = 0;    // deck planks (cosy pass)
+    int piecesTotal = 0;
     int modelsDrawn = 0;
     int modelsTotal = 0;
 };
@@ -74,6 +76,7 @@ struct RenderScene {
     glm::mat4 projection{1.0f};
     glm::vec3 cameraPos{0.0f};
     std::vector<PlatformDraw> platforms;
+    std::vector<PlatformDraw> planks; // cosy pass: every deck plank, one instanced draw
     std::vector<ModelInstance> models;
     std::vector<PointLight> lights;  // the shader uses at most 8
     glm::vec3 shadowFocus{0.0f};     // centre of the shadowed area (the player)
@@ -117,6 +120,7 @@ private:
     Shader m_sky;
     Shader m_depth;                          // shadow pass
     std::unique_ptr<Mesh> m_cube;
+    std::unique_ptr<Mesh> m_plank;           // one chamfered plank, instanced for every deck board
     std::unique_ptr<Mesh> m_cloudSea;        // Perlin-noise cloud tops, rebuilt for each level
     std::unique_ptr<Texture2D> m_stoneTex;   // generated in code
     std::unique_ptr<Texture2D> m_detailTex;
@@ -124,14 +128,25 @@ private:
     glm::mat4 m_cloudSeaModel{1.0f};
     float m_cloudSeaHeight = 0.0f;
     glm::mat4 m_lightViewProj{1.0f};
-    // Instancing: one buffer holding [all platforms][visible platforms]. The shadow pass
-    // reads the first block, the main pass the second, so each is a single draw call.
+    // Instancing: one buffer holding two groups (box platforms, planks), each
+    // listed twice: every instance (for the shadow pass, since things off screen still cast
+    // shadows) and then only the visible ones (for the main pass). Each group is one draw
+    // call per pass, however many instances it has.
+    struct InstanceRange {
+        size_t first = 0;
+        size_t count = 0;
+    };
+    struct InstanceGroup {
+        InstanceRange all;
+        InstanceRange visible;
+    };
+    enum GroupIndex { GroupBoxes, GroupPlanks, GroupCount };
+    void drawGroup(const Mesh& mesh, const InstanceRange& range);
     GLuint m_instanceBuffer = 0;
     size_t m_instanceCapacity = 0;
     std::vector<InstanceData> m_instances;  // scratch lists reused every frame,
     std::vector<char> m_modelVisible;       // so culling never allocates
-    size_t m_platformCount = 0;
-    size_t m_visibleCount = 0;
+    InstanceGroup m_groups[GroupCount];
     RenderStats m_stats;
     bool m_shadowsOn = true; // remembered for passes after the cloud sea switches shadows off
     GLuint m_emptyVao = 0; // This part of the code is for the the sky's full-screen triangle needs a VAO but no buffers

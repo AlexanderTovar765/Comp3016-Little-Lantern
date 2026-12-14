@@ -259,6 +259,36 @@ Each entry has the same fields. The **"I changed / decided"** and **"I learned"*
 - **I changed / decided:**
 - **I learned:**
 
+### 14. Planks and bricks as real geometry (12 Dec)
+
+- **I asked for:** the wood planks and bricks redone, ideally as full models of planks, instead of being painted onto the platforms in the shader.
+- **The AI produced:**
+  - `primitives::chamferedBox`, a box with bevelled edges and corners
+  - `game/PlatformKit`, which lays out each platform's deck planks (uneven lengths, gaps) and staggered brick courses that turn the corners, with tests
+  - a renderer change so the instance buffer holds three groups (platform cores, planks, bricks), each drawn instanced in one call per pass, with frustum culling per piece
+  - `App::addPlatformPieces`, plus plank, brick, mortar and frosty-plank surfaces in `lit.frag` (grain along each plank, nail heads, moss at some plank ends)
+  - the piece counts added to the window title and smoke test, new screenshots and README sections
+- **Checked by:**
+  - AI: 52 tests passing; a Debug build with no OpenGL errors on levels 1, 2, 4 and 5; screenshots at night and relit, close up on the bricks, and next to ice, moving, crate and cloud platforms.
+  - Fixed during the checks: a test caught that if every plank happened to sink slightly, the deck sat below where the player stands, so only every third plank may sit low now.
+  - Me: ☐ played it in VS 2022.
+- **I changed / decided:**
+- **I learned:**
+
+### 15. Thicker planks, no brick base (13 Dec)
+
+- **I asked for:** after watching the demo video, the brick base under the planks removed from all the platforms, and the planks made a bit thicker.
+- **The AI produced:**
+  - `PlatformKit` cut down to thick planks only (0.22 thick instead of 0.08)
+  - `makeDecksThin`, run at the end of level generation, which makes each plank platform exactly one plank thick while keeping its top where it was (otherwise you would bump into an invisible block under each deck)
+  - the brick group and dark core taken out of the renderer, `App` and `lit.frag`
+  - updated tests, screenshots, README and this entry
+- **Checked by:**
+  - AI: 53 tests passing, including all the existing jump-reachability tests (the jumps only use platform tops, so they are unchanged); a Debug build with no OpenGL errors on levels 1, 3 and 5; screenshots of plain, frosty, painted and lighthouse platforms.
+  - Me: ☐ played it in VS 2022.
+- **I changed / decided:** the brick base wasn't needed; lighter plank rafts suit the clouds better.
+- **I learned:**
+
 ---
 
 ## Lecture notes (study aid, not submitted code)

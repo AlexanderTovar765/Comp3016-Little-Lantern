@@ -1,4 +1,6 @@
 #include "game/Primitives.h"
+
+#include <algorithm>
 #include "util/Noise.h"
 
 #include <cmath>
@@ -29,6 +31,86 @@ MeshData cube() {
         }
         // This part of the code is for the counter-clockwise when viewed from outside.
         mesh.indices.insert(mesh.indices.end(), {base, base + 1, base + 2, base, base + 2, base + 3});
+    }
+    return mesh;
+}
+
+MeshData chamferedBox(const glm::vec3& half, float bevel) {
+    MeshData mesh;
+    const float b = std::min(bevel, 0.45f * std::min(half.x, std::min(half.y, half.z)));
+    const glm::vec3 in = half - glm::vec3(b); // the box with the bevels cut off
+    // Adds a flat polygon (3 or 4 corners) facing `n`, wound counter-clockwise seen from outside.
+    const auto polygon = [&](std::vector<glm::vec3> pts, const glm::vec3& n, bool faceUv, int ua, int va) {
+        const glm::vec3 a = pts[0], c = pts[2];
+        if (glm::dot(glm::cross(pts[1] - a, c - a), n) < 0.0f) {
+            std::reverse(pts.begin(), pts.end());
+        }
+        const auto base = static_cast<uint32_t>(mesh.vertices.size());
+        for (const glm::vec3& p : pts) {
+            Vertex v;
+            v.position = p;
+            v.normal = n;
+            v.uv = faceUv ? glm::vec2((p[ua] / half[ua] + 1.0f) * 0.5f, (p[va] / half[va] + 1.0f) * 0.5f) : glm::vec2(0.0f);
+            mesh.vertices.push_back(v);
+        }
+        for (uint32_t i = 1; i + 1 < pts.size(); ++i) {
+            mesh.indices.insert(mesh.indices.end(), {base, base + i, base + i + 1});
+        }
+    };
+    // 6 faces: each a rectangle the size of the inner box, pushed out to the full size.
+    for (int axis = 0; axis < 3; ++axis) {
+        const int ua = (axis + 1) % 3, va = (axis + 2) % 3;
+        for (float s : {-1.0f, 1.0f}) {
+            glm::vec3 n(0.0f);
+            n[axis] = s;
+            std::vector<glm::vec3> pts;
+            for (const glm::vec2 c : {glm::vec2(-1, -1), glm::vec2(1, -1), glm::vec2(1, 1), glm::vec2(-1, 1)}) {
+                glm::vec3 p(0.0f);
+                p[axis] = s * half[axis];
+                p[ua] = c.x * in[ua];
+                p[va] = c.y * in[va];
+                pts.push_back(p);
+            }
+            polygon(pts, n, true, ua, va);
+        }
+    }
+    // 12 edges: a thin slanted strip between each pair of neighbouring faces.
+    for (int axis = 0; axis < 3; ++axis) { // the axis the edge runs along
+        const int a1 = (axis + 1) % 3, a2 = (axis + 2) % 3;
+        for (float s1 : {-1.0f, 1.0f}) {
+            for (float s2 : {-1.0f, 1.0f}) {
+                std::vector<glm::vec3> pts;
+                for (float e : {-1.0f, 1.0f}) {
+                    glm::vec3 p(0.0f);
+                    p[axis] = e * in[axis];
+                    p[a1] = s1 * half[a1];
+                    p[a2] = s2 * in[a2];
+                    pts.push_back(p);
+                }
+                for (float e : {1.0f, -1.0f}) {
+                    glm::vec3 p(0.0f);
+                    p[axis] = e * in[axis];
+                    p[a1] = s1 * in[a1];
+                    p[a2] = s2 * half[a2];
+                    pts.push_back(p);
+                }
+                glm::vec3 n(0.0f);
+                n[a1] = s1;
+                n[a2] = s2;
+                polygon(pts, glm::normalize(n), false, 0, 0);
+            }
+        }
+    }
+    // 8 corners: a small triangle where three bevels meet.
+    for (float sx : {-1.0f, 1.0f}) {
+        for (float sy : {-1.0f, 1.0f}) {
+            for (float sz : {-1.0f, 1.0f}) {
+                const glm::vec3 s(sx, sy, sz);
+                std::vector<glm::vec3> pts = {s * glm::vec3(half.x, in.y, in.z), s * glm::vec3(in.x, half.y, in.z),
+                                              s * glm::vec3(in.x, in.y, half.z)};
+                polygon(pts, glm::normalize(s), false, 0, 0);
+            }
+        }
     }
     return mesh;
 }

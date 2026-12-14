@@ -1,5 +1,7 @@
 #include "gfx/Renderer.h"
 
+#include "game/PlatformKit.h"
+
 #include "game/Frustum.h"
 #include "game/Primitives.h"
 #include "util/Noise.h"
@@ -76,6 +78,7 @@ Renderer::Renderer(const std::string& shaderDir)
       m_sky(Shader::fromFiles(shaderDir + "sky.vert", shaderDir + "sky.frag")),
       m_depth(Shader::fromFiles(shaderDir + "shadow.vert", shaderDir + "shadow.frag")) {
     m_cube = std::make_unique<Mesh>(primitives::cube());
+    m_plank = std::make_unique<Mesh>(primitives::chamferedBox(kPlankSize * 0.5f, kPlankBevel));
     m_stoneTex = std::make_unique<Texture2D>(makeStoneTexture(256, 11u));   // procedural, no image files
     m_detailTex = std::make_unique<Texture2D>(makeDetailTexture(256, 23u));
     m_shadowMap = std::make_unique<ShadowMap>(kShadowMapSize);
@@ -84,6 +87,7 @@ Renderer::Renderer(const std::string& shaderDir)
     glGenBuffers(1, &m_instanceBuffer);
     ensureInstanceCapacity(64);
     m_cube->attachInstanceBuffer(m_instanceBuffer);
+    m_plank->attachInstanceBuffer(m_instanceBuffer); // both meshes read the same buffer
     glGenVertexArrays(1, &m_emptyVao);
 
     // This part of the code is for the constant uniforms are set once here, not every frame.
@@ -153,19 +157,29 @@ void Renderer::ensureInstanceCapacity(size_t count) {
 void Renderer::cullAndUpload(const RenderScene& scene, const glm::mat4& viewProj, const RenderSettings& settings) {
     // Frustum culling: skip anything whose bounding box is entirely outside the view.
     const Frustum frustum(viewProj);
-    const AABB unitCube{glm::vec3(-1.0f), glm::vec3(1.0f)};
+    // Each group's own mesh size, so the bounding box tested is the right shape.
+    const std::vector<PlatformDraw>* lists[GroupCount] = {&scene.platforms, &scene.planks};
+    const AABB boxes[GroupCount] = {
+        {glm::vec3(-1.0f), glm::vec3(1.0f)}, // the unit cube spans [-1, 1]
+        {-kPlankSize * 0.5f, kPlankSize * 0.5f},
+    };
 
     m_instances.clear();
-    for (const PlatformDraw& p : scene.platforms) { // block 1: every platform (all may cast shadows)
-        m_instances.push_back({p.model, p.color, glm::vec4(p.textureOrigin, p.surface)});
-    }
-    for (const PlatformDraw& p : scene.platforms) { // block 2: only the visible ones
-        if (!settings.frustumCulling || frustum.intersects(transformAABB(unitCube, p.model))) {
+    for (int g = 0; g < GroupCount; ++g) { // first: every instance (all may cast shadows)
+        m_groups[g].all = {m_instances.size(), lists[g]->size()};
+        for (const PlatformDraw& p : *lists[g]) {
             m_instances.push_back({p.model, p.color, glm::vec4(p.textureOrigin, p.surface)});
         }
     }
-    m_platformCount = scene.platforms.size();
-    m_visibleCount = m_instances.size() - m_platformCount;
+    for (int g = 0; g < GroupCount; ++g) { // then: only the visible ones
+        const size_t first = m_instances.size();
+        for (const PlatformDraw& p : *lists[g]) {
+            if (!settings.frustumCulling || frustum.intersects(transformAABB(boxes[g], p.model))) {
+                m_instances.push_back({p.model, p.color, glm::vec4(p.textureOrigin, p.surface)});
+            }
+        }
+        m_groups[g].visible = {first, m_instances.size() - first};
+    }
 
     m_modelVisible.assign(scene.models.size(), 1);
     int modelsDrawn = static_cast<int>(scene.models.size());
@@ -188,8 +202,10 @@ void Renderer::cullAndUpload(const RenderScene& scene, const glm::mat4& viewProj
     }
 
     m_stats = RenderStats{};
-    m_stats.platformsTotal = static_cast<int>(m_platformCount);
-    m_stats.platformsDrawn = static_cast<int>(m_visibleCount);
+    m_stats.platformsTotal = static_cast<int>(m_groups[GroupBoxes].all.count);
+    m_stats.platformsDrawn = static_cast<int>(m_groups[GroupBoxes].visible.count);
+    m_stats.piecesTotal = static_cast<int>(m_groups[GroupPlanks].all.count);
+    m_stats.piecesDrawn = static_cast<int>(m_groups[GroupPlanks].visible.count);
     m_stats.modelsTotal = static_cast<int>(scene.models.size());
     m_stats.modelsDrawn = modelsDrawn;
 }
@@ -209,6 +225,14 @@ void Renderer::updateLightMatrix(const glm::vec3& focus) {
     m_lightViewProj = proj * lightView;
 }
 
+void Renderer::drawGroup(const Mesh& mesh, const InstanceRange& range) {
+    if (range.count == 0) {
+        return;
+    }
+    mesh.drawInstanced(static_cast<GLsizei>(range.count), static_cast<GLuint>(range.first));
+    ++m_drawCalls;
+}
+
 void Renderer::shadowPass(const RenderScene& scene) {
     m_shadowMap->beginWrite();
     // Back faces go into the shadow map: removes most "shadow acne" on lit faces.
@@ -216,10 +240,8 @@ void Renderer::shadowPass(const RenderScene& scene) {
     m_depth.use();
     m_depth.set("uLightViewProj", m_lightViewProj);
     m_depth.set("uInstanced", true);
-    if (m_platformCount > 0) {
-        m_cube->drawInstanced(static_cast<GLsizei>(m_platformCount), 0); // every platform, one call
-        ++m_drawCalls;
-    }
+    drawGroup(*m_cube, m_groups[GroupBoxes].all);   // every crate, one call
+    drawGroup(*m_plank, m_groups[GroupPlanks].all); // every plank, one call
     m_depth.set("uInstanced", false);
     drawModels(m_depth, scene, true, false);
     glCullFace(GL_BACK);
@@ -374,11 +396,11 @@ void Renderer::platformPass(const RenderScene& scene, const glm::mat4& viewProj,
     m_lit.set("uShininess", 16.0f);
     m_lit.set("uEmissive", glm::vec3(0.0f));
     m_lit.set("uInstanced", true);
-    if (m_visibleCount > 0) {
-        // Every visible platform in one draw call, reading the second block of the instance buffer.
-        m_cube->drawInstanced(static_cast<GLsizei>(m_visibleCount), static_cast<GLuint>(m_platformCount));
-        ++m_drawCalls;
-    }
+    // Every visible crate and plank: two draw calls in all.
+    drawGroup(*m_cube, m_groups[GroupBoxes].visible);
+    m_lit.set("uSpecular", 0.12f); // varnished wood catches a little more light
+    m_lit.set("uShininess", 24.0f);
+    drawGroup(*m_plank, m_groups[GroupPlanks].visible);
     m_lit.set("uInstanced", false);
     drawModels(m_lit, scene, false, true); // robot, crystals and portal
     if (wireframe) {

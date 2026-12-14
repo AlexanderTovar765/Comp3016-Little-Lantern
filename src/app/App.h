@@ -8,6 +8,7 @@
 #include "game/Player.h"
 #include "game/HighScores.h"
 #include "game/Decor.h"
+#include "game/PlatformKit.h"
 #include "game/Lighthouse.h"
 #include "game/Pendulum.h"
 #include "game/RunState.h"
@@ -68,6 +69,7 @@ private:
     PlayerInput gatherPlayerInput();
     void fixedUpdate(float dt);
     RenderScene buildScene(float time, float alpha) const;
+    void addPlatformPieces(RenderScene& scene, size_t platform, const glm::vec4& tint, float size, float alpha) const;
     // `lanternModel` is the lantern's transform this frame, so the carried light can sit inside it.
     void addPickupsAndLighthouse(RenderScene& scene, const glm::mat4& lanternModel) const;
     void loseLife(const std::string& reason); // a fall, or the lighthouse going out
@@ -99,6 +101,7 @@ private:
     std::unique_ptr<Model> m_lampPostModel;
     std::unique_ptr<Model> m_buntingPoleModel;
     std::unique_ptr<Model> m_buntingModel;
+    std::vector<std::vector<PlatformPiece>> m_pieces; // cosy pass: each platform's planks and bricks
     std::vector<Decoration> m_decor;        // where they go on this level
     float m_puffTime = 0.0f;                // a cloud puff after a tumble: counts down from kPuffTime
     std::unique_ptr<IAudio> m_audio;        // irrKlang, or silent if built without it
