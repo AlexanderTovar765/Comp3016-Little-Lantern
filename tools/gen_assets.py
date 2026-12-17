@@ -4,7 +4,7 @@ third-party art or audio.
     python tools/gen_assets.py
 
 Writes:
-  assets/models/player.obj|.mtl   the scavenger: a hooded wanderer with a lantern staff (faces +Z, feet at y = 0)
+  assets/models/player.obj|.mtl   the scavenger: a hooded wanderer with a lantern staff and detailed clothes (faces +Z, feet at y = 0)
   assets/models/scarf_tail.obj|.mtl  one tail of the scavenger's scarf, drawn twice and swung by the game
   assets/models/lantern.obj|.mtl     the scavenger's lantern, which swings from its staff
   assets/models/eyes.obj|.mtl        the scavenger's eyes (separate so they can blink)
@@ -269,20 +269,20 @@ def norm(v):
 def make_player():
     """The scavenger (Lightkeeper update, polished in milestone 1.5): a small, friendly hooded
     wanderer in a long, folded teal cloak with a cream shoulder cape, a belt, a red scarf,
-    and a staff. A round face peeks out of the hood, with rosy cheeks and a small smile;
+    and a staff. The clothes have sewn-on detail (see add_attire_details). A round face peeks out of the hood, with rosy cheeks and a small smile;
     its eyes are a separate model (eyes) so the game can make them blink. The lantern hangs from
     the staff's hook at LANTERN_HOOK; it is a separate model (lantern) so the game can let
     it swing. The scarf's tails are separate too (scarf_tail). Faces +Z, feet at y = 0."""
     o = ObjBuilder()
-    cloak_profile = [(0.45, 0.07), (0.43, 0.18), (0.37, 0.42), (0.30, 0.66), (0.235, 0.86), (0.19, 1.0)]
+    cloak_profile, cloak_folds, cloak_fold_amp = CLOAK_SHAPE
     o.material("cloak")
-    o.lathe(cloak_profile, seg=40, folds=7, fold_amp=0.07)              # long cloak with folds
+    o.lathe(cloak_profile, seg=40, folds=cloak_folds, fold_amp=cloak_fold_amp)  # long cloak with folds
     o.material("shadow")
     o.lathe([(0.41, 0.071), (0.0, 0.072)], seg=24)                       # dark underside: no hole when you look up
     o.material("trim")
     o.lathe([(0.462, 0.055), (0.452, 0.10), (0.442, 0.135)], seg=40, folds=7, fold_amp=0.07)  # worn gold hem
     o.material("cape")
-    o.lathe([(0.345, 0.66), (0.33, 0.74), (0.29, 0.86), (0.23, 0.97), (0.205, 1.02)], seg=36, folds=5, fold_amp=0.06)  # shoulder cape
+    o.lathe(CAPE_SHAPE[0], seg=36, folds=CAPE_SHAPE[1], fold_amp=CAPE_SHAPE[2])  # shoulder cape
     o.material("belt")
     o.lathe([(0.333, 0.55), (0.325, 0.60)], seg=32, folds=7, fold_amp=0.02)  # belt
     o.material("trim")
@@ -323,6 +323,7 @@ def make_player():
     o.material("metal")
     o.tube((0.33, 1.455, 0.15), (0.33, 1.47, 0.32), 0.012, 0.012, 8)      # hook reaching forward
     o.tube((0.33, 1.47, 0.32), (0.33, 1.44, 0.335), 0.012, 0.012, 8)      # ...and curling down
+    add_attire_details(o)  # embroidery, stitching, toggles, a patch, a pouch and a jar of light
     o.save("player", {
         "cloak": ((0.13, 0.44, 0.46), (0, 0, 0)),
         "cape": ((0.88, 0.80, 0.64), (0, 0, 0)),
@@ -336,6 +337,7 @@ def make_player():
         "boots": ((0.14, 0.10, 0.08), (0, 0, 0)),
         "wood": ((0.38, 0.25, 0.14), (0, 0, 0)),
         "metal": ((0.22, 0.20, 0.18), (0, 0, 0)),
+        **ATTIRE_MATERIALS,
     })
 
     # The eyes: big and round, with a white highlight each. A separate model so the game
@@ -387,6 +389,203 @@ def make_player():
         t.material("scarf")
         t.tube((x, -0.615, -0.10), (x * 1.1, -0.68, -0.115), 0.005, 0.003, 5, caps=False)
     t.save("scarf_tail", {"scarf": ((0.68, 0.14, 0.10), (0, 0, 0)), "stripe": ((0.88, 0.72, 0.42), (0, 0, 0))})
+
+
+# --------------------------------------------------------------- the scavenger's attire
+
+# The cloak's and cape's shapes: (profile of (radius, y) points, folds, fold depth). Shared
+# by make_player() and add_attire_details(), so the details sit exactly on the cloth.
+CLOAK_SHAPE = ([(0.45, 0.07), (0.43, 0.18), (0.37, 0.42), (0.30, 0.66), (0.235, 0.86), (0.19, 1.0)], 7, 0.07)
+CAPE_SHAPE = ([(0.345, 0.66), (0.33, 0.74), (0.29, 0.86), (0.23, 0.97), (0.205, 1.02)], 5, 0.06)
+FRONT = math.pi / 2   # angle round the body that faces the front (+Z)
+BACK = -math.pi / 2
+
+ATTIRE_MATERIALS = {
+    "thread": ((0.93, 0.80, 0.50), (0, 0, 0)),       # gold-cream embroidery thread
+    "stitch": ((0.30, 0.20, 0.12), (0, 0, 0)),       # dark stitches on the cream cape
+    "patch": ((0.86, 0.56, 0.28), (0.06, 0.03, 0.01)),        # a warm, mended patch
+    "leather": ((0.42, 0.25, 0.13), (0, 0, 0)),
+    "glow": ((1.0, 0.88, 0.55), (1.6, 1.15, 0.5)),  # the light inside the jar
+    "glass": ((0.75, 0.85, 0.82), (0.05, 0.05, 0.04)),
+}
+
+
+def on_lathe(shape, a, y, off=0.0):
+    """The point on a lathe surface (as make_player builds it) at angle a and height y,
+    pushed `off` outwards."""
+    profile, folds, amp = shape
+    ys = [p[1] for p in profile]
+    y0, y1 = ys[0], ys[-1]
+    def radius_at(v):
+        t = v * (len(profile) - 1)
+        k = min(int(t), len(profile) - 2)
+        f = t - k
+        f = f * f * (3 - 2 * f)
+        return profile[k][0] * (1 - f) + profile[k + 1][0] * f, profile[k][1] * (1 - f) + profile[k + 1][1] * f
+    lo, hi = 0.0, 1.0
+    for _ in range(40):  # find the height on the profile
+        mid = (lo + hi) / 2
+        if radius_at(mid)[1] < y:
+            lo = mid
+        else:
+            hi = mid
+    r, _ = radius_at(lo)
+    lower = 1.0 - (y - y0) / max(y1 - y0, 1e-6)
+    r = r * (1.0 + amp * lower * math.sin(folds * a)) + off
+    return (r * math.cos(a), y, r * math.sin(a))
+
+
+def outward(p, y=None):
+    return (p[0], 0.0, p[2])
+
+
+def sheet(o, shape, a0, a1, y0, y1, off, n=6):
+    """A thin piece of cloth lying on the cloak (follows the folds)."""
+    for i in range(n):
+        for j in range(n):
+            aa, ab = a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n
+            ya, yb = y0 + (y1 - y0) * j / n, y0 + (y1 - y0) * (j + 1) / n
+            p, q = on_lathe(shape, aa, ya, off), on_lathe(shape, ab, ya, off)
+            r, s = on_lathe(shape, ab, yb, off), on_lathe(shape, aa, yb, off)
+            out = outward(p)
+            o.tri_out(p, q, r, out)
+            o.tri_out(p, r, s, out)
+
+
+def dash(o, p, q, r=0.0045):
+    o.tube(p, q, r, r, 5, caps=True)
+
+
+def stitches_around(o, shape, y, count, off=0.006, length=0.5):
+    """A dashed line of stitches all the way round at height y."""
+    for i in range(count):
+        a = 2 * math.pi * i / count
+        b = a + 2 * math.pi / count * length
+        dash(o, on_lathe(shape, a, y, off), on_lathe(shape, b, y, off))
+
+
+def oriented_ellipsoid(o, c, ax, ay, az, nu=14, nv=10):
+    """An ellipsoid with its own axes (vectors, already scaled by the radii)."""
+    def P(u, v):
+        th, ph = math.pi * min(max(v, 0.0), 1.0), 2 * math.pi * u
+        s, cth = math.sin(th), -math.cos(th)
+        return tuple(c[k] + ax[k] * s * math.cos(ph) + ay[k] * cth + az[k] * s * math.sin(ph) for k in range(3))
+    o.surface(P, nu, nv, c)
+
+
+def frame_at(a):
+    """Unit vectors at angle a round the body: outwards, sideways (tangent), up."""
+    out = (math.cos(a), 0.0, math.sin(a))
+    side = (-math.sin(a), 0.0, math.cos(a))
+    return out, side, (0.0, 1.0, 0.0)
+
+
+def add(p, *terms):
+    q = list(p)
+    for s, v in terms:
+        for k in range(3):
+            q[k] += s * v[k]
+    return tuple(q)
+
+
+def add_attire_details(o):
+    """Detail sewn onto the scavenger's clothes (character detail pass). Everything sits on
+    the cloak and cape surfaces exactly as make_player() builds them, following the folds."""
+    # 1. An embroidered band of little gold diamonds just above the hem, between two lines.
+    o.material("thread")
+    n = 30
+    for i in range(n):
+        a = 2 * math.pi * (i + 0.5) / n
+        da = 2 * math.pi / n * 0.32
+        top, bot = on_lathe(CLOAK_SHAPE, a, 0.205, 0.006), on_lathe(CLOAK_SHAPE, a, 0.155, 0.006)
+        left, right = on_lathe(CLOAK_SHAPE, a - da, 0.18, 0.006), on_lathe(CLOAK_SHAPE, a + da, 0.18, 0.006)
+        out = outward(top)
+        o.tri_out(bot, right, top, out)
+        o.tri_out(bot, top, left, out)
+    stitches_around(o, CLOAK_SHAPE, 0.225, 56, 0.005, 0.55)
+    stitches_around(o, CLOAK_SHAPE, 0.143, 56, 0.005, 0.55)
+
+    # 2. A seam down the front of the cloak, with two wooden toggles and their loops.
+    o.material("thread")
+    y = 0.16
+    while y < 0.52:
+        dash(o, on_lathe(CLOAK_SHAPE, FRONT, y, 0.004), on_lathe(CLOAK_SHAPE, FRONT, y + 0.022, 0.004))
+        y += 0.04
+    for ty in (0.44, 0.31):
+        out, side, up = frame_at(FRONT)
+        c = on_lathe(CLOAK_SHAPE, FRONT, ty, 0.02)
+        o.material("wood")
+        o.tube(add(c, (-0.035, side)), add(c, (0.035, side)), 0.012, 0.012, 8)
+        o.material("leather")
+        o.torus(add(c, (-0.015, out)), 0.022, 0.005, 12, 5, axis="z", scale=(1.0, 0.7))
+
+    # 3. A mended patch on the back of the cloak, cross-stitched round its edge.
+    a0, a1, y0, y1 = BACK - 0.55, BACK - 0.05, 0.27, 0.43
+    o.material("patch")
+    sheet(o, CLOAK_SHAPE, a0, a1, y0, y1, 0.004)
+    o.material("thread")
+    edge = []
+    for k in range(6):
+        f = k / 6
+        edge += [(a0 + (a1 - a0) * f, y0), (a0 + (a1 - a0) * (f + 1 / 12), y1)]
+    for k in range(4):
+        f = (k + 0.5) / 4
+        edge += [(a0, y0 + (y1 - y0) * f), (a1, y0 + (y1 - y0) * f)]
+    for (a, y) in edge:  # a little X at each point round the edge
+        d, h = 0.035, 0.012
+        dash(o, on_lathe(CLOAK_SHAPE, a - d, y - h, 0.008), on_lathe(CLOAK_SHAPE, a + d, y + h, 0.008), 0.0035)
+        dash(o, on_lathe(CLOAK_SHAPE, a - d, y + h, 0.008), on_lathe(CLOAK_SHAPE, a + d, y - h, 0.008), 0.0035)
+
+    # 4. Stitching round the bottom of the cream cape, and a star brooch at the front.
+    o.material("stitch")
+    stitches_around(o, CAPE_SHAPE, 0.69, 44, 0.006, 0.5)
+    o.material("trim")
+    c = on_lathe(CAPE_SHAPE, FRONT, 0.88, 0.012)
+    out, side, up = frame_at(FRONT)
+    pts = []
+    for k in range(10):
+        ang = math.pi / 2 + 2 * math.pi * k / 10
+        r = 0.04 if k % 2 == 0 else 0.017
+        pts.append(add(c, (r * math.cos(ang), side), (r * math.sin(ang), up)))
+    front_c = add(c, (0.008, out))
+    for k in range(10):
+        o.tri_out(front_c, pts[k], pts[(k + 1) % 10], out)
+
+    # 5. A seam stitched up the back of the hood, from the rim to its point.
+    o.material("thread")
+    hc, hr = (0.0, 1.19, -0.045), (0.28, 0.28, 0.27)
+    for k in range(9):
+        t0, t1 = 1.1 + 0.13 * k, 1.1 + 0.13 * k + 0.07
+        p = (0.0, hc[1] + hr[1] * 1.03 * math.cos(t0), hc[2] - hr[2] * 1.03 * math.sin(t0))
+        q = (0.0, hc[1] + hr[1] * 1.03 * math.cos(t1), hc[2] - hr[2] * 1.03 * math.sin(t1))
+        dash(o, p, q)
+
+    # 6. A leather pouch hanging from the belt on the left, with a flap and a button.
+    a = FRONT + 0.95
+    out, side, up = frame_at(a)
+    c = on_lathe(CLOAK_SHAPE, a, 0.47, 0.035)
+    o.material("leather")
+    oriented_ellipsoid(o, c, [0.065 * k for k in side], [0.07 * k for k in up], [0.04 * k for k in out])
+    o.material("belt")
+    oriented_ellipsoid(o, add(c, (0.035, up), (0.012, out)), [0.066 * k for k in side], [0.03 * k for k in up],
+                       [0.036 * k for k in out])
+    o.material("trim")
+    o.ellipsoid(add(c, (0.018, up), (0.047, out)), (0.011, 0.011, 0.011), 8, 6)
+    o.tube(add(c, (0.07, up)), add(c, (0.085, up), (-0.01, out)), 0.006, 0.006, 5)  # its loop onto the belt
+
+    # 7. A small glass jar of collected light, tied to the belt on the right hip.
+    a = FRONT - 1.35
+    out, side, up = frame_at(a)
+    c = on_lathe(CLOAK_SHAPE, a, 0.43, 0.055)
+    o.material("glow")
+    o.tube(add(c, (-0.05, up)), add(c, (0.035, up)), 0.036, 0.036, 12)
+    o.material("glass")
+    o.tube(add(c, (-0.06, up)), add(c, (-0.05, up)), 0.04, 0.04, 12)
+    o.tube(add(c, (0.035, up)), add(c, (0.05, up)), 0.04, 0.026, 12)
+    o.material("wood")
+    o.tube(add(c, (0.05, up)), add(c, (0.073, up)), 0.022, 0.024, 10)  # cork
+    o.material("leather")
+    o.tube(add(c, (0.073, up)), add(on_lathe(CLOAK_SHAPE, a, 0.56, 0.01)), 0.005, 0.005, 5)  # tied to the belt
 
 
 def make_crystal():

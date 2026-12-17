@@ -150,6 +150,20 @@ Everything is built from smooth surfaces with per-vertex normals: surfaces of re
 
 ![the scavenger](docs/scavenger.png)
 
+**Character detail pass.** I wanted the character to look less round, so three angular redesigns were built and tried in the game first: a pointed hood, a lantern-shaped body with a red roof, and a poncho with a traveller's hat. Each kept the same attachment points (eyes, lantern hook, scarf), so they could be previewed without changing any game code. Side by side, **the original was still the strongest**, so I kept its shapes and added more detail to its clothes instead:
+
+![the three angular concepts next to the original](docs/character-concepts.png)
+
+- an **embroidered band** of little gold diamonds above the hem, between two lines of stitching
+- a **stitched seam** down the front with two wooden **toggle buttons**
+- a **star brooch** on the cape, and stitching round the cape's edge
+- a **mended patch** on the back, cross-stitched round its edge, and a seam stitched down the back of the hood (the camera mostly sees the character from behind, so the back gets detail too)
+- a leather **pouch** on the belt, and a little glass **jar of collected light** tied to the right hip, which glows (it ties in with the scavenger story)
+
+![before and after, front, back and side](docs/character-detail.png)
+
+Every detail **follows the folds of the cloth**: `on_lathe` in `tools/gen_assets.py` works out the exact point on the cloak or cape at any angle and height, using the same shapes (`CLOAK_SHAPE`, `CAPE_SHAPE`) that `make_player` builds them from, so a stitch or a diamond can never float off or sink into the fabric. The details are added by `add_attire_details`. The model goes from about 8,400 to 20,900 triangles, which is still small for one character; nothing in the game code changed.
+
 The 8 point lights are now chosen by importance (the player's light, the lighthouse, hearts, then the nearest particles), because in the dark every light matters.
 
 ### Added after playtest round 1

@@ -289,6 +289,20 @@ Each entry has the same fields. The **"I changed / decided"** and **"I learned"*
 - **I changed / decided:** the brick base wasn't needed; lighter plank rafts suit the clouds better.
 - **I learned:**
 
+### 16. Character concepts and detailed clothes (17 Dec)
+
+- **I asked for:** redesigns of the player character to look less circular, shown as screenshots before anything was put in the game. After seeing them I chose to keep the original and asked for more detail on its clothes instead.
+- **The AI produced:**
+  - three angular concepts (pointed hood, lantern-shaped body, poncho) built from new flat-faced shape helpers, each rendered in the game next to the original (`docs/character-concepts.png`); they kept the original's attachment points so no game code had to change
+  - for the chosen direction: `add_attire_details` in `tools/gen_assets.py` (embroidered hem band, stitched front seam with toggles, star brooch, cape stitching, a cross-stitched patch, a hood seam, a pouch and a glowing jar of light), with `on_lathe` placing every detail on the folded cloth, and `CLOAK_SHAPE` / `CAPE_SHAPE` shared with `make_player`
+  - before-and-after screenshots (`docs/character-detail.png`), a new `docs/scavenger.png` and README section
+- **Checked by:**
+  - AI: only `player.obj` / `player.mtl` changed when all assets were regenerated, and the result matched the approved preview exactly; clean build with 0 warnings, 53 tests passing, Debug build with no OpenGL errors.
+  - Fixed during previews: the hood seam was hidden under the hood's drooping point (moved lower), the patch was too dark at night (warmed up), and the jar needed a brighter glow.
+  - Me: ☐ played it in VS 2022.
+- **I changed / decided:** the original design was stronger than the three angular concepts, so I kept it and added detail to the clothes.
+- **I learned:**
+
 ---
 
 ## Lecture notes (study aid, not submitted code)
