@@ -9,7 +9,7 @@
 // with extra lives, a sea of clouds below, and the camera facing forward after a restart.
 //
 // Command line (all optional):
-//   --seed N            generate level seed N (default 1)
+//   --seed N            start on level seed N and count up from it (default: a random seed each time)
 //   --width W --height H
 //   --no-vsync          uncapped frame rate
 //   --smoke-test N      render N frames with scripted input, then exit
@@ -25,6 +25,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <exception>
+#include <random>
 #include <string>
 
 int main(int argc, char** argv) {
@@ -34,6 +35,7 @@ int main(int argc, char** argv) {
         const bool hasValue = i + 1 < argc;
         if (arg == "--seed" && hasValue) {
             options.seed = static_cast<uint32_t>(std::strtoul(argv[++i], nullptr, 10));
+            options.fixedSeeds = true;
         } else if (arg == "--width" && hasValue) {
             options.width = std::atoi(argv[++i]);
         } else if (arg == "--height" && hasValue) {
@@ -53,6 +55,16 @@ int main(int argc, char** argv) {
         } else {
             std::fprintf(stderr, "Unknown or incomplete argument: %s\n", arg.c_str());
             return 2;
+        }
+    }
+
+    // A different first level every time you play. Automated runs (smoke tests) without
+    // --seed keep seed 1, so they always play the same level.
+    if (!options.fixedSeeds) {
+        if (options.smokeTestFrames > 0) {
+            options.fixedSeeds = true;
+        } else {
+            options.seed = sr::nextLevelSeed(0, false, std::random_device{}());
         }
     }
 

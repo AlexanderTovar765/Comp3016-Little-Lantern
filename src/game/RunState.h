@@ -1,6 +1,17 @@
 #pragma once
+#include <cstdint>
 
 namespace sr {
+
+// Picks the seed for the next level (added after playtesting: every game used to start on
+// seed 1 and count up, so the levels always came in the same order).
+//  - In normal play (`fixedSeeds` false) the next seed is random: it comes from `entropy`
+//    (any random number, e.g. from std::random_device), kept between 1 and kMaxRandomSeed
+//    so it stays short enough to read on the HUD, and never the same as `current`.
+//  - With --seed on the command line (`fixedSeeds` true) it is just current + 1, so tests,
+//    screenshots and anything written about a particular seed can be repeated exactly.
+constexpr uint32_t kMaxRandomSeed = 99999;
+uint32_t nextLevelSeed(uint32_t current, bool fixedSeeds, uint32_t entropy);
 
 // One attempt at the game, added after playtest round 1: the player has a few lives,
 // loses one for each fall, and scores one point for every level cleared. Losing the

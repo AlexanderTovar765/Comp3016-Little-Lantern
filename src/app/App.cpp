@@ -132,7 +132,7 @@ App::App(const AppOptions& options, const std::string& resourceRoot)
         "\nControls\n"
         "  WASD / arrows    move             Space  jump (hold for higher)\n"
         "  Mouse / Q E      orbit camera     Scroll zoom           Tab  free / capture the mouse\n"
-        "  R                restart level    N / B  next / previous seed (Enter after winning)\n"
+        "  R                restart level    N / B  next / previous seed\n"
         "  Goal: gather every light particle, then carry the light to the lighthouse\n"
         "  If the lighthouse burns out before you get there, the dark takes a life\n"
         "  You have 3 lives; your score is the number of levels you clear\n"
@@ -219,6 +219,10 @@ void App::generate(uint32_t seed) {
         m_bannerTime = kNewTypeBannerTime;
     }
     respawn(); // also turns the player and camera to face the way forward
+}
+
+uint32_t App::nextSeed() {
+    return nextLevelSeed(m_options.seed, m_options.fixedSeeds, m_seedSource());
 }
 
 void App::startRun(uint32_t seed) {
@@ -350,13 +354,15 @@ void App::handleInput(float dt) {
         // Enter (or R) starts a new run on a fresh level.
         if (in.wasPressed(GLFW_KEY_ENTER) || in.wasPressed(GLFW_KEY_KP_ENTER) || in.wasPressed(GLFW_KEY_R) ||
             in.gamepad().startPressed) {
-            startRun(m_options.seed + 1);
+            startRun(nextSeed());
         }
         return;
     }
     // The score was already added when the level was won; Enter moves on to the next level.
     // N and B change the seed without changing the level number (for practice and testing).
-    if (in.wasPressed(GLFW_KEY_N) || (m_state == State::Won && in.wasPressed(GLFW_KEY_ENTER))) {
+    if (m_state == State::Won && in.wasPressed(GLFW_KEY_ENTER)) {
+        generate(nextSeed()); // a new, random level (or the next seed, with --seed)
+    } else if (in.wasPressed(GLFW_KEY_N)) {
         generate(m_options.seed + 1);
     }
     if (in.wasPressed(GLFW_KEY_B) && m_options.seed > 1) generate(m_options.seed - 1);

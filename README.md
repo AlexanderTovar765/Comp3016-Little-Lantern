@@ -179,6 +179,7 @@ The 8 point lights are now chosen by importance (the player's light, the lightho
 | Cloud and ice looks | `shaders/lit.frag` | Per-instance surface type: soft lavender cloud with wrap-around lighting, or glossy ice with a Fresnel sheen |
 | **High-score table with initials** | `game/HighScores`, `App::handleNameEntry`, `app/Hud` | The top 10 runs. A score that makes the table asks for 3 initials on the game-over screen; while typing, every key goes to the initials (M doesn't mute, R doesn't restart). Saved to `highscores.txt` beside the game's resources (or `--highscores FILE`), so it stays after the game closes. The game-over screen shows the top 5 (plus your new entry if lower down, highlighted), and the title screen shows the top score |
 | Heart model and new sounds | `tools/gen_assets.py` | An extruded heart model, plus extra-life, crumble and game-over sounds, all generated |
+| **Truly random levels** *(added later, from my own playing)* | `nextLevelSeed` in `game/RunState`, `main.cpp`, `App::nextSeed` | Every game used to start on seed 1 and count up, so the levels always came in the same order. Now each game starts on a **random seed**, and every new level and every new run after a game over gets a fresh random one (never the same level twice in a row). Starting with `--seed N` keeps the old behaviour (N, N+1, ...), and so do smoke tests, so tests, screenshots and seeds mentioned in this README can still be repeated exactly. R still restarts the same level, and N / B still step through seeds for practice |
 
 Platform colours show their type: green = start, sand = normal, blue = moving, orange = bounce pad, purple = goal; from later levels, terracotta = crumbling, teal = lift, lavender = cloud, pale blue = ice.
 
@@ -198,11 +199,13 @@ cmake --build build --config Release
 ./build/SkywardRuins --seed 7
 ```
 
+Without `--seed` every game starts on a random level; with `--seed N` it starts on seed N and counts up from there, which is handy for testing or for showing someone a particular level.
+
 Options: `--seed N`, `--width W --height H`, `--no-vsync`, `--screen title|instructions|game`, `--smoke-test FRAMES`, `--screenshot FILE.bmp`.
 
 ## Testing
 
-`sr_tests` (run with `ctest --output-on-failure`) has 53 tests and about 93,000 checks. They cover:
+`sr_tests` (run with `ctest --output-on-failure`) has 54 tests and about 93,500 checks. They cover:
 - AABB maths, the jump-reach formula, generator determinism, **every jump in 500 seeds being reachable**, no overlapping platforms, level structure, cube winding, the fly camera
 - *(milestone 2)* landing exactly on a platform, walls stopping movement, push-out from overlaps, the player settling on the ground, **jump height matching the formula**, short hops when jump is released early, coyote time, riding a moving platform, and the orbit camera's limits
 - *(milestone 2.5)* moving-platform movement matching the reported deltas, static platforms never moving, **the player staying on a generated moving platform for 5 seconds**, and a bounce reaching the predicted height

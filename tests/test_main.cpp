@@ -1112,6 +1112,24 @@ TEST(thinning_the_decks_keeps_every_platform_top) {
     CHECK_NEAR(level.platforms[1].halfExtents.y, 0.6f, 1e-5f); // crates keep their size
 }
 
+TEST(next_level_seed_is_random_unless_fixed) {
+    // With --seed: count up, so a seed in a report or a test can be played again exactly.
+    CHECK(nextLevelSeed(7, true, 12345u) == 8u);
+    // Normal play: taken from the random number, always in 1..kMaxRandomSeed...
+    bool sawDifferent = false;
+    uint32_t first = nextLevelSeed(5, false, 0u);
+    for (uint32_t e = 0; e < 200000; e += 997) {
+        const uint32_t seed = nextLevelSeed(5, false, e * 2654435761u);
+        CHECK(seed >= 1u && seed <= kMaxRandomSeed);
+        CHECK(seed != 5u); // ...and never the level you just played
+        sawDifferent = sawDifferent || seed != first;
+    }
+    CHECK(sawDifferent);
+    // Even when the random number would land on the current seed, it moves on.
+    CHECK(nextLevelSeed(1 + 4242u, false, 4242u) != 1 + 4242u);
+    CHECK(nextLevelSeed(kMaxRandomSeed, false, kMaxRandomSeed - 1) == 1u);
+}
+
 } // This part of the code is for the namespace
 
 int main() {

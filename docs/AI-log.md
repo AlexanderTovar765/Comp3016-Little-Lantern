@@ -303,6 +303,17 @@ Each entry has the same fields. The **"I changed / decided"** and **"I learned"*
 - **I changed / decided:** the original design was stronger than the three angular concepts, so I kept it and added detail to the clothes.
 - **I learned:**
 
+### 17. Truly random levels (17 Dec)
+
+- **I asked for:** the levels to be random every time, because I always got the same first level, then the same second level, and so on.
+- **Cause found by the AI:** with no `--seed`, every game started on seed 1 and each next level added 1.
+- **The AI produced:** `nextLevelSeed` in `game/RunState` (random seed in 1..99999 that is never the current one, or current + 1 when `--seed` was given), a random first seed in `main.cpp`, `App::nextSeed` used for the next level and for a new run after game over, a unit test, and README notes. `--seed` and smoke tests keep counting up so they stay repeatable.
+- **Checked by:**
+  - AI: 54 tests passing; three normal launches started on three different seeds, and `--seed 7` still started on seed 7.
+  - Me: ☐ played a few runs in VS 2022.
+- **I changed / decided:**
+- **I learned:**
+
 ---
 
 ## Lecture notes (study aid, not submitted code)

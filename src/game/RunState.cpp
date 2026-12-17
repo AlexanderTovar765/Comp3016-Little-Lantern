@@ -31,4 +31,15 @@ void RunState::levelCleared() {
     m_best = std::max(m_best, m_score);
 }
 
+uint32_t nextLevelSeed(uint32_t current, bool fixedSeeds, uint32_t entropy) {
+    if (fixedSeeds) {
+        return current + 1;
+    }
+    uint32_t seed = 1 + entropy % kMaxRandomSeed;
+    if (seed == current) { // never the same level twice in a row
+        seed = seed % kMaxRandomSeed + 1;
+    }
+    return seed;
+}
+
 } // namespace sr

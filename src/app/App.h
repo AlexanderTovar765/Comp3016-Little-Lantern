@@ -17,6 +17,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -24,6 +25,7 @@ namespace sr {
 
 struct AppOptions {
     uint32_t seed = 1;
+    bool fixedSeeds = false; // true when --seed was given: seeds then count up from it instead of being random
     int width = 1280;
     int height = 720;
     bool vsync = true;
@@ -56,6 +58,8 @@ public:
 private:
     void generate(uint32_t seed);
     void startRun(uint32_t seed);
+    uint32_t nextSeed();             // the next level's seed: random, or counting up with --seed
+    std::random_device m_seedSource; // where the random seeds come from
     void respawn();
     void faceForward();
     void showMessage(const std::string& text, bool good);
