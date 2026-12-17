@@ -1,4 +1,4 @@
-"""Generates every asset used by Skyward Ruins, so the project contains no
+"""Generates every asset used by Little Lantern (formerly Skyward Ruins), so the project contains no
 third-party art or audio.
 
     python tools/gen_assets.py

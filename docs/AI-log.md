@@ -1,4 +1,4 @@
-# AI development log: Skyward Ruins
+# AI development log: Little Lantern (formerly Skyward Ruins)
 
 The brief permits and encourages AI use, provided I can explain and justify everything I submit. This log records every use: what I asked for, what the AI produced, how it was checked, and what I changed, decided and learned.
 
@@ -22,9 +22,20 @@ The brief permits and encourages AI use, provided I can explain and justify ever
 | 6 Dec | `b696fe6` | Milestone 5: instancing, culling, HUD, sound, polish | Cross-checked against the proposal; chose which changes to fix and which to justify |
 | 6 Dec | `51704d9` | Playtesting preparation | Planned round 1 |
 | 6 Dec | `628c97d` | Documentation and CI | Chose which of the suggested additions to make; asked for the limitations to be framed around learning OpenGL |
-| 7 Dec | *(this commit)* | Playtest 1 fixes + high-score table | Ran playtest round 1 and turned the team's feedback into the 6 requests; asked for 3-initial high scores that stay saved |
+| 7 Dec | `a22ada7` | Round 1 playtesting results | Ran playtest round 1 and wrote up the team's feedback |
+| 9 Dec | `c78d865` | Playtest 1 fixes + high-score table | Turned the feedback into the 6 requests; asked for 3-initial high scores that stay saved |
+| 9 Dec | `c57b67e`, `e47439f` | Fixes: orbit camera, high-score saving | Found and reported both problems while testing |
+| 10 Dec | `8f69484` | HUD fixes: panel fits its text, lives above 5 | Spotted both problems in my own playing |
+| 11 Dec | `cf19230` | Lightkeeper update: story, night sky, light particles, lighthouse | Came up with the story (lighthouses, the last scavenger, light particles) |
+| 12 Dec | `88f849c` | Milestone 1.5: the scavenger | Chose the hooded wanderer; asked for a more light-hearted look when the first version looked like a villain |
+| 12 Dec | `71544eb` | Cosy pass: Little Lantern | Chose the new name and which 4 of the suggested cosy changes to make |
+| 14 Dec | `7180fa5` | Plank platforms as real geometry (entries 14 and 15 together) | Asked for real plank models, then dropped the brick base after watching the demo video |
+| 14 Dec | `5f8cdd1`, `1f51d3d` | Comments in `UiRenderer` | Wrote these myself |
+| 17 Dec | `62fd3bf` | Character detail pass | Asked for less-round redesigns, judged the original stronger, chose detailed clothes instead |
+| 17 Dec | `2c45a44` | Random levels every playthrough | Noticed that the levels always came in the same order |
+| 17 Dec | *(this commit)* | Documentation brought up to date | Asked for the documentation to be updated |
 
-*Add later work (playtest fixes, report, video) as new entries below.*
+*Add later work (playtest round 2, report, video) as new entries below.*
 
 ---
 
@@ -311,6 +322,20 @@ Each entry has the same fields. The **"I changed / decided"** and **"I learned"*
 - **Checked by:**
   - AI: 54 tests passing; three normal launches started on three different seeds, and `--seed 7` still started on seed 7.
   - Me: ☐ played a few runs in VS 2022.
+- **I changed / decided:**
+- **I learned:**
+
+### 18. Documentation brought up to date (17 Dec)
+
+- **I asked for:** the documentation to be updated after the recent changes.
+- **The AI produced:**
+  - a review of the whole README against the current game, fixing what had gone out of date: the status line, the test count in "Changes from the proposal", the instancing description, the platform colour key, the HUD and title notes, the "models" limitation (the character now has animated parts but no skeleton), the draw-call figures (measured again), what playtest round 2 will check, and a list of the later updates under "Added beyond the proposal"
+  - short *(now ...)* notes on milestone rows describing things that were later replaced, so the history stays but nothing reads as current when it isn't
+  - nine screenshots retaken with the current build (title, story, instructions, light gathered, ignition, lighthouse relit, a tumble, high-score entry and the high-score table), matching the moments the old ones showed
+  - this log's title and summary table brought up to date, with the real commit for each row
+- **Checked by:**
+  - AI: every new screenshot looked at; the draw-call figures re-measured with the smoke test; the commit list taken from the repository's history.
+  - Me: ☐ read through the README on GitHub.
 - **I changed / decided:**
 - **I learned:**
 
