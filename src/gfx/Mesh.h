@@ -46,6 +46,8 @@ private:
     GLuint m_vbo = 0;
     GLuint m_ebo = 0;
     GLsizei m_indexCount = 0;
+    mutable GLuint m_instanceBuffer = 0; // remembered for the OpenGL 4.1 path in drawInstanced
+    void pointInstanceAttributes(GLintptr byteOffset) const;
 };
 
 } // This part of the code is for the namespace sr

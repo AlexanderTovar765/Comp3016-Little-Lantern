@@ -12,6 +12,7 @@
 //   --seed N            start on level seed N and count up from it (default: a random seed each time)
 //   --width W --height H
 //   --no-vsync          uncapped frame rate
+//   --gl41              use the OpenGL 4.1 path that macOS needs, even where 4.5 is available (for testing it)
 //   --smoke-test N      render N frames with scripted input, then exit
 //   --screenshot FILE   with --smoke-test: save the final frame as a .bmp
 //   --level N           start the run on level N (to try the later platform types)
@@ -40,6 +41,8 @@ int main(int argc, char** argv) {
             options.width = std::atoi(argv[++i]);
         } else if (arg == "--height" && hasValue) {
             options.height = std::atoi(argv[++i]);
+        } else if (arg == "--gl41") {
+            options.gl41 = true;
         } else if (arg == "--no-vsync") {
             options.vsync = false;
         } else if (arg == "--smoke-test" && hasValue) {

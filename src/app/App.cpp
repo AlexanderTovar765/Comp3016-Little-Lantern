@@ -78,7 +78,7 @@ std::string App::topScoreText() const {
 
 App::App(const AppOptions& options, const std::string& resourceRoot)
     : m_options(options),
-      m_window(WindowConfig{options.width, options.height, "Little Lantern", options.vsync, false, true, 4}),
+      m_window(WindowConfig{options.width, options.height, "Little Lantern", options.vsync, false, true, 4, options.gl41}),
       m_generator(m_physics),
       m_camera({0.0f, 9.0f, 16.0f}, 0.0f, -0.4f),
       m_player(m_physics) {

@@ -201,7 +201,39 @@ cmake --build build --config Release
 
 Without `--seed` every game starts on a random level; with `--seed N` it starts on seed N and counts up from there, which is handy for testing or for showing someone a particular level.
 
-Options: `--seed N`, `--width W --height H`, `--no-vsync`, `--screen title|instructions|game`, `--smoke-test FRAMES`, `--screenshot FILE.bmp`.
+Options: `--seed N`, `--width W --height H`, `--no-vsync`, `--gl41`, `--screen title|story|instructions|game|gameover`, `--level N`, `--smoke-test FRAMES`, `--screenshot FILE.bmp`, `--highscores FILE`.
+
+## Building on macOS (VS Code)
+
+Macs only support OpenGL up to **4.1**, so the game has a small **OpenGL 4.1 path** for them. It looks and plays the same: only three things differ, and only on a 4.1 context.
+
+| On OpenGL 4.5 (Windows, Linux) | On OpenGL 4.1 (macOS) |
+|---|---|
+| Instanced platforms drawn with `glDrawElementsInstancedBaseInstance` (4.2), which picks where in the instance buffer to start | `glDrawElementsInstanced`, with the instance attributes pointed that far into the buffer first (`Mesh::drawInstanced`); still one draw call per group |
+| Shaders compiled as `#version 450 core` | The same shaders compiled as `#version 410 core`; they use nothing newer than GLSL 4.10 (`Shader.cpp`) |
+| OpenGL debug messages in Debug builds (4.3 / `KHR_debug`) | Skipped; Macs don't offer them |
+
+The window asks for 4.5 first and falls back to 4.1 (on a Mac it asks for 4.1 straight away), so the same code runs everywhere. The title screen's corner shows which version is in use, and **`--gl41`** forces the 4.1 path on Windows, to check it there. It was tested with Mesa capped at OpenGL 4.1 and GLSL 4.10 (same pictures as 4.5, no OpenGL errors), and the project builds with Clang (the Mac's compiler) with no warnings.
+
+**One-time setup** (in the Terminal app):
+
+```bash
+xcode-select --install          # Apple's compiler tools (skip if already installed)
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"   # Homebrew, if you don't have it
+brew install cmake glfw assimp
+```
+
+**In VS Code:** install the **C/C++** and **CMake Tools** extensions (by Microsoft), then **File → Open Folder…** and choose this folder. When asked for a kit, choose **Clang**. Click **Build** in the status bar, set the launch target to **SkywardRuins**, and click the ▶ (Run) button.
+
+**Or from the Terminal**, in this folder:
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+./build/SkywardRuins
+```
+
+The console should say `Using the OpenGL 4.1 path (macOS)`. **Sound:** irrKlang's Mac library is an old Intel-only build, so on a Mac the game runs silently (just as it does on Windows without the SDK).
 
 ## Testing
 
@@ -519,7 +551,7 @@ This is my first OpenGL project, and most of these limitations come from learnin
 | **Models are flat-coloured (no textures), and the character has no skeleton.** Its moving parts (the swinging lantern, the scarf tails and the blinking eyes) are separate models, each moved with its own matrix on top of the body's. | How Assimp turns a file into vertex and index buffers, how a VAO describes the vertex layout to the GPU, and how a hierarchy of matrices can animate rigid parts without bones. | **Skeletal animation** (bone weights in the vertex data and bone matrices in the shader), so the cloak and legs could move as well. |
 | **Collision uses only axis-aligned boxes.** | Keeping game logic separate from OpenGL made physics easy to unit-test, but boxes can't rotate or slope. | Oriented boxes or capsules, or the optional PhysX library. |
 | **No rendering after effects** (bloom, anti-aliasing). Tone mapping and fog are done inside the lit shader. | The shadow map taught me off-screen **framebuffers**, but the main scene still goes straight to the screen. Effects like bloom need the whole scene in a framebuffer first. | Render to an HDR framebuffer, then apply bloom, tone mapping and FXAA as separate passes. |
-| **Does not run on macOS.** | The project uses OpenGL 4.5 features (such as `glDrawElementsInstancedBaseInstance` and `KHR_debug`), but Apple stopped at OpenGL 4.1. | Keep to 4.1 features where possible, or learn Vulkan / Metal. |
+| **On macOS it runs on OpenGL 4.1, and silently.** At first the game didn't run on a Mac at all. | The project used three OpenGL 4.5 features (`glDrawElementsInstancedBaseInstance`, GLSL 4.50 and `KHR_debug`), but Apple stopped at OpenGL 4.1. Adding a 4.1 path showed how little of 4.5 the game really needed, and how `baseInstance` can be replaced by offsetting the attribute pointers. See [Building on macOS](#building-on-macos-vs-code). | Check the minimum OpenGL version a feature needs before using it, and learn Vulkan (through MoltenVK) or Metal for real Mac support. |
 | **Sound is 2D**, with no position in the world. | Audio was kept behind an `IAudio` interface, so the game still runs without irrKlang. | irrKlang's 3D sounds, using the camera as the listener. |
 | **The high-score table is one local file**, and initials are typed with the keyboard only. | Saving it as plain text was simple and easy to test, but anyone can edit it, and a gamepad player can't enter a name. | Letter-by-letter entry with the gamepad, and keeping best times per seed as well as levels cleared. |
 | **The cloud sea is a fixed height field**, not real volumetric cloud. | Re-using the terrain mesh showed how much the look depends on the shader rather than the geometry. Volumetric clouds would need ray marching through 3D noise, every pixel. | Ray-marched clouds in a full-screen pass, or layered transparent cloud sheets with depth fading. |

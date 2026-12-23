@@ -143,6 +143,12 @@ else()
     target_compile_options(SkywardRuins PRIVATE -Wall -Wextra)
 endif()
 
+# macOS: Apple marks OpenGL as deprecated (it still works, up to 4.1), which would print a
+# warning for every OpenGL call. The game uses its 4.1 path there (see core/Window.cpp).
+if(APPLE)
+    target_compile_definitions(SkywardRuins PRIVATE GL_SILENCE_DEPRECATION)
+endif()
+
 # irrKlang (optional at build time so the project still compiles without the SDK)
 if(IRRKLANG_ROOT)
     find_path(IRRKLANG_INCLUDE_DIR irrKlang.h PATHS "${IRRKLANG_ROOT}/include" NO_DEFAULT_PATH)

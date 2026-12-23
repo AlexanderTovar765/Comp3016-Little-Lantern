@@ -1,4 +1,6 @@
 #include "app/Menus.h"
+
+#include <glad/glad.h>
 #include "game/Story.h"
 #include "gfx/UiRenderer.h"
 
@@ -49,7 +51,9 @@ void drawTitle(UiRenderer& ui, float time, const std::string& topScore) {
     ui.shadowedText("PRESS ENTER TO START", cx, s.y * 0.24f, 4.0f * k, blink(kGold, time), Align::Centre);
     ui.shadowedText("ESC TO QUIT", cx, s.y * 0.17f, 2.5f * k, kSoft, Align::Centre);
 
-    ui.text("COMP3016  -  C++ / OPENGL 4.5", 16.0f * k, 16.0f * k, 2.0f * k, glm::vec4(1.0f, 1.0f, 1.0f, 0.6f));
+    // Shows the OpenGL version actually in use: 4.5, or 4.1 on a Mac.
+    ui.text(GLAD_GL_VERSION_4_2 ? "COMP3016  -  C++ / OPENGL 4.5" : "COMP3016  -  C++ / OPENGL 4.1", 16.0f * k, 16.0f * k, 2.0f * k,
+            glm::vec4(1.0f, 1.0f, 1.0f, 0.6f));
 }
 
 void drawStory(UiRenderer& ui, float time) {

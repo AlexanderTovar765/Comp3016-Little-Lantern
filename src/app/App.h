@@ -25,6 +25,7 @@ namespace sr {
 
 struct AppOptions {
     uint32_t seed = 1;
+    bool gl41 = false;       // --gl41: use the OpenGL 4.1 (macOS) path even where 4.5 is available
     bool fixedSeeds = false; // true when --seed was given: seeds then count up from it instead of being random
     int width = 1280;
     int height = 720;

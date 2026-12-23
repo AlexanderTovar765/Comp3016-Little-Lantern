@@ -16,9 +16,12 @@ struct WindowConfig {
     bool fullscreen = false;
     bool visible = true;
     int msaaSamples = 4;
+    bool forceGL41 = false; // skip 4.5 and use the OpenGL 4.1 path (what macOS supports), for testing it on Windows
 };
 
 // This part of the code is for the RAII wrapper around a GLFW window + OpenGL 4.5 core context.
+// (Mac support: if 4.5 isn't available it falls back to a 4.1 core context, the newest
+// macOS has; see Mesh::drawInstanced and the shader loader for the two places that differ.)
 // Creating it also loads the OpenGL functions with GLAD.
 class Window {
 public:

@@ -18,6 +18,9 @@ void APIENTRY onGLMessage(GLenum, GLenum type, GLuint id, GLenum severity, GLsiz
 } // namespace
 
 void enableGLDebugOutput() {
+    if (!GLAD_GL_VERSION_4_3 && !GLAD_GL_KHR_debug) {
+        return; // OpenGL 4.1 (macOS) has no debug output
+    }
     GLint flags = 0;
     glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
     if (!(flags & GL_CONTEXT_FLAG_DEBUG_BIT)) {

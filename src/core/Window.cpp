@@ -27,8 +27,6 @@ Window::Window(const WindowConfig& config) {
         throw std::runtime_error("Failed to initialise GLFW");
     }
 
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 5);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
     glfwWindowHint(GLFW_SAMPLES, config.msaaSamples);
@@ -46,10 +44,25 @@ Window::Window(const WindowConfig& config) {
         height = mode->height;
     }
 
-    m_window = glfwCreateWindow(width, height, config.title.c_str(), monitor, nullptr);
+    // Ask for OpenGL 4.5. Macs stop at 4.1, so there (or with --gl41) ask for 4.1 instead;
+    // and if 4.5 fails anywhere else, try 4.1 before giving up.
+    bool tryGL45 = !config.forceGL41;
+#ifdef __APPLE__
+    tryGL45 = false;
+#endif
+    if (tryGL45) {
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 5);
+        m_window = glfwCreateWindow(width, height, config.title.c_str(), monitor, nullptr);
+    }
+    if (!m_window) {
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
+        m_window = glfwCreateWindow(width, height, config.title.c_str(), monitor, nullptr);
+    }
     if (!m_window) {
         glfwTerminate();
-        throw std::runtime_error("Failed to create an OpenGL 4.5 window (is your GPU driver up to date?)");
+        throw std::runtime_error("Failed to create an OpenGL 4.1 or 4.5 window (is your GPU driver up to date?)");
     }
     glfwMakeContextCurrent(m_window);
     glfwSwapInterval(config.vsync ? 1 : 0);
@@ -60,6 +73,9 @@ Window::Window(const WindowConfig& config) {
         throw std::runtime_error("Failed to load OpenGL functions with GLAD");
     }
     std::printf("OpenGL %s | %s\n", glGetString(GL_VERSION), glGetString(GL_RENDERER));
+    if (!GLAD_GL_VERSION_4_2) {
+        std::printf("Using the OpenGL 4.1 path (macOS)\n");
+    }
     enableGLDebugOutput();
 
     glfwSetWindowUserPointer(m_window, this);

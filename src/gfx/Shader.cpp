@@ -21,8 +21,19 @@ std::string readFile(const std::string& path) {
     return ss.str();
 }
 
-GLuint compile(GLenum type, const std::string& source, const std::string& path) {
+// The shaders are written as GLSL 4.50 but use nothing newer than 4.10, so on an OpenGL
+// 4.1 context (macOS) the version line is simply swapped for 4.10.
+std::string forThisContext(std::string source) {
+    const std::string v450 = "#version 450 core";
+    if (!GLAD_GL_VERSION_4_2 && source.compare(0, v450.size(), v450) == 0) {
+        source.replace(0, v450.size(), "#version 410 core");
+    }
+    return source;
+}
+
+GLuint compile(GLenum type, const std::string& rawSource, const std::string& path) {
     const GLuint shader = glCreateShader(type);
+    const std::string source = forThisContext(rawSource);
     const char* src = source.c_str();
     glShaderSource(shader, 1, &src, nullptr);
     glCompileShader(shader);

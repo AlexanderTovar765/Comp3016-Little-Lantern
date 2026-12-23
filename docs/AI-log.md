@@ -33,7 +33,8 @@ The brief permits and encourages AI use, provided I can explain and justify ever
 | 14 Dec | `5f8cdd1`, `1f51d3d` | Comments in `UiRenderer` | Wrote these myself |
 | 17 Dec | `62fd3bf` | Character detail pass | Asked for less-round redesigns, judged the original stronger, chose detailed clothes instead |
 | 17 Dec | `2c45a44` | Random levels every playthrough | Noticed that the levels always came in the same order |
-| 17 Dec | *(this commit)* | Documentation brought up to date | Asked for the documentation to be updated |
+| 17 Dec | `8a7e320` | Documentation brought up to date | Asked for the documentation to be updated |
+| 23 Dec | *(this commit)* | macOS support (OpenGL 4.1 path) | Needed to build and test on my Mac over the break, without the university PCs |
 
 *Add later work (playtest round 2, report, video) as new entries below.*
 
@@ -336,6 +337,22 @@ Each entry has the same fields. The **"I changed / decided"** and **"I learned"*
 - **Checked by:**
   - AI: every new screenshot looked at; the draw-call figures re-measured with the smoke test; the commit list taken from the repository's history.
   - Me: ☐ read through the README on GitHub.
+- **I changed / decided:**
+- **I learned:**
+
+### 19. Running on a Mac: the OpenGL 4.1 path (23 Dec)
+
+- **I asked for:** a way to run Little Lantern on my Mac with VS Code, because I couldn't use the university PCs over the break, and I need to test the playtest round 2 changes.
+- **The AI explained:** Macs only support OpenGL up to 4.1, and the game asked for 4.5. It checked the code and found only three newer features in use.
+- **The AI produced:**
+  - the window asks for 4.5 and falls back to 4.1 (straight to 4.1 on a Mac); `--gl41` forces the 4.1 path for testing on Windows
+  - `Mesh::drawInstanced`: on 4.1, points the instance attributes at the right place in the buffer and uses `glDrawElementsInstanced`, in place of `glDrawElementsInstancedBaseInstance` (4.2)
+  - the shader loader compiles the shaders as GLSL 4.10 on a 4.1 context (they use nothing newer)
+  - OpenGL debug output only where it exists (4.3 or `KHR_debug`)
+  - the title screen shows the OpenGL version in use; a macOS setting in `CMakeLists.txt`; README build steps for macOS and an updated limitation
+- **Checked by:**
+  - AI: on a real OpenGL 4.1 core context (Mesa capped at 4.1 / GLSL 4.10) every shader compiled and the Debug build reported no OpenGL errors on levels 1, 2, 4 and 5, the title screen and a lighthouse ignition; the pictures matched the 4.5 version (the differences were no bigger than between two 4.5 runs, from clock-based animation); a full build with Clang had no warnings; 54 tests passing on GCC and Clang; the 4.5 path on Windows/Linux is unchanged.
+  - Not checked by the AI: a real Mac. Me: ☐ built and played it on my Mac.
 - **I changed / decided:**
 - **I learned:**
 
