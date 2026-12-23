@@ -1,34 +1,34 @@
 # Playtest round 2: results
 
-*The findings and changes below are filled in. The ratings, times and tester details still need adding from the feedback forms, so they can be compared with [round 1](round-1-results.md).*
+Compared with [round 1](round-1-results.md) in the last column of the ratings.
 
 | | |
 |---|---|
-| Date(s) | *22-23/12/26* |
-| Build | *(commit, e.g. `8a7e320` "Documentation update")* |
-| Testers | *(2 Testers)* |
+| Date(s) | 22–23 December 2026 |
+| Build | `8a7e320` ("Documentation update") |
+| Testers | 2: one returning from round 1, one new |
 
 ## Ratings (1–5)
 
 The same 13 statements as round 1, so the two rounds can be compared. Statement 7 now means the sparks of light, and 8 the lighthouse.
 
 | # | Statement | T1 | T2 | Average | Round 1 |
-|---|---|---|---|---|---|---|---|---|
-| 1 | Understood the goal | 5 | 5 | | | | | |
-| 2 | Controls easy to learn | 3 | 5 | | | | | |
-| 3 | Jumping responsive and fair | 5 | 5 | | | | | |
-| 4 | Camera easy to control | 4 | 4 | | | | | |
-| 5 | Could judge landings | 3 | 5 | | | | | |
-| 6 | Level layouts fair | 4 | 5 | | | | | |
-| 7 | Light easy to spot | 4 | 4 | | | | | |
-| 8 | Lighthouse state clear | 5 | 5 | | | | | |
-| 9 | HUD easy to read | 5 | 5 | | | | | |
-| 10 | Ran smoothly | 5 | 5 | | | | | |
-| 11 | Sound added to the game | 5 | 4 | | | | | |
-| 12 | Enjoyed playing | 5 | 4 | | | | | |
-| 13 | Would play another level | 4 | 4 | | | | | |
+|---|---|---|---|---|---|
+| 1 | Understood the goal | 5 | 5 | 5.0 | 3.7 |
+| 2 | Controls easy to learn | 3 | 5 | 4.0 | 4.7 |
+| 3 | Jumping responsive and fair | 5 | 5 | 5.0 | 5.0 |
+| 4 | Camera easy to control | 4 | 4 | 4.0 | 4.7 |
+| 5 | Could judge landings | 3 | 5 | 4.0 | 4.0 |
+| 6 | Level layouts fair | 4 | 5 | 4.5 | 3.0 |
+| 7 | Light easy to spot | 4 | 4 | 4.0 | 5.0 |
+| 8 | Lighthouse state clear | 5 | 5 | 5.0 | 4.7 |
+| 9 | HUD easy to read | 5 | 5 | 5.0 | 3.0 |
+| 10 | Ran smoothly | 5 | 5 | 5.0 | 5.0 |
+| 11 | Sound added to the game | 5 | 4 | 4.5 | n/a |
+| 12 | Enjoyed playing | 5 | 4 | 4.5 | 2.7 |
+| 13 | Would play another level | 4 | 4 | 4.0 | 3.3 |
 
-
+**Biggest improvements since round 1:** enjoyed playing (2.7 → 4.5), HUD easy to read (3.0 → 5.0), level layouts fair (3.0 → 4.5) and understood the goal (3.7 → 5.0). **Slightly lower:** light easy to spot (5.0 → 4.0), and controls and camera (4.7 → 4.0).
 
 ## Findings
 
