@@ -2,15 +2,15 @@
 
 [![Build and test](https://github.com/AlexanderTovar765/Comp3016-Skyward-Ruins/actions/workflows/build.yml/badge.svg)](https://github.com/AlexanderTovar765/Comp3016-Skyward-Ruins/actions/workflows/build.yml)
 
-A cosy, procedurally generated 3D platformer in C++17 and **OpenGL 4.5 (core profile)**, built for COMP3016 Immersive Game Technologies. *(Developed as **Skyward Ruins**; renamed **Little Lantern** once the game found its identity. See [Changes from the proposal](#changes-from-the-proposal).)*
+A cosy, procedurally generated 3D platformer in C++17 and **OpenGL 4.5 (core profile)** (4.1 on macOS), built for COMP3016 Immersive Game Technologies. *(Developed as **Skyward Ruins**; renamed **Little Lantern** once the game found its identity. See [Changes from the proposal](#changes-from-the-proposal).)*
 
-**All milestones complete (5 of 5). Playtest rounds 1 and 2 done and acted on. Lightkeeper update, milestone 1.5 (the character), the cosy pass, plank platforms, the character detail pass, truly random levels, macOS support, and music, new sound effects and trampoline bounce pads (from round 2) added.**
+**Status: finished (December 2026). This is the final, submitted version of Little Lantern; no further changes are planned.** All 5 milestones are complete, and both playtest rounds were run and acted on. On top of the proposal it gained the Lightkeeper story, the character, the cosy pass, plank platforms, the character's detailed clothes, truly random levels, macOS support, and (from playtest round 2) original music, new sound effects and trampoline bounce pads.
 
 > *Long ago, the sky folk moved up above the clouds. The nights up here are long and very dark, so lighthouses guide everyone safely home. But every night their fires burn a little lower, and little sparks of light drift away on the wind. You are Little Lantern: gather the stray light, carry it home, and keep the lighthouses glowing.*
 
 Each level is a winding path of little floating islands, generated from a seed, high above a moonlit sea of clouds: wooden boardwalks with moss and tiny flowers round their edges, lamp posts, and bunting strung along the start and the end. You play **Little Lantern**, a small, friendly hooded wanderer with a lantern on a staff, hopping along the path to gather every **spark of light**. The light you gather burns inside the lantern: it glows brighter, and lights more of the dark around you, with each one. At the end of the path stands a **lighthouse**, its fire slowly dying: a meter at the top of the screen shows how long it has left, and each particle you collect feeds it a little. Bring it all the light and it **ignites**: two beams sweep out across the sky and the night turns to a warm, golden glow. If its candle burns down before you get there, your lantern flickers out.
 
-Blue platforms swing from side to side and carry you with them; peach bounce pads launch you up to higher platforms. You have **3 lanterns** (lives): each tumble costs one, and a puff of cloud carries you back to the last platform you stood on. When the last one goes out, the lights rest for the night (game over). Your **score is the number of lighthouses you relight**. Each level is a little longer than the last, and every level from 2 to 5 brings in a **new kind of platform**: wobbly crates, lifts, fluffy clouds that drift away for a moment, and frosty planks. Now and then a **side path** leads to a **spare lantern**. If your score makes the **high-score table**, you type three initials and your score is saved for next time. The HUD shows the light you've gathered, the lighthouse's candle, your lanterns, time, level and score. The platforms cast real-time shadows, and sound effects and wind ambience play through irrKlang.
+Blue platforms swing from side to side and carry you with them; **bounce pads**, little candy-cane trampolines on coil springs, launch you up to higher platforms. You have **3 lanterns** (lives): each tumble costs one, and a puff of cloud carries you back to the last platform you stood on. When the last one goes out, the lights rest for the night (game over). Your **score is the number of lighthouses you relight**. Each level is a little longer than the last, and every level from 2 to 5 brings in a **new kind of platform**: wobbly crates, lifts, fluffy clouds that drift away for a moment, and frosty planks. Now and then a **side path** leads to a **spare lantern**. If your score makes the **high-score table**, you type three initials and your score is saved for next time. The HUD shows the light you've gathered, the lighthouse's candle, your lanterns, time, level and score. The platforms cast real-time shadows, and an original holiday waltz, sound effects and wind ambience play through irrKlang (through Apple's AVFoundation on a Mac).
 
 The game opens on a **title screen**, then the **story**, then an **instructions screen** (goal, controls and a colour key), then the game. Esc goes back a screen, and quits from the title.
 
@@ -326,7 +326,7 @@ Other choices made for speed:
 
 ## Playtesting
 
-Playtesting runs in rounds. Each round tests one tagged build, records the results, and leads to fixes committed as `Playtest N fixes: …`. Problems found are tracked as GitHub issues labelled `playtest`.
+Playtesting ran in two rounds. Each round tested one build, recorded the results, and led to fixes committed as `Playtest N fixes: …`. The problems found, and what was done about each, are listed in that round's results.
 
 | Document | Purpose |
 |---|---|
@@ -337,8 +337,10 @@ Playtesting runs in rounds. Each round tests one tagged build, records the resul
 
 | Round | When | Build | Testers | Status |
 |---|---|---|---|---|
-| 1 | 7 Dec 2026 | `628c97d` | *(number)* | Done: 6 findings, all acted on ([results](docs/playtesting/round-1-results.md)) |
-| 2 | *(date)* | *(commit)* | *(number)* | Done: players wanted music and sound effects that fit the cosy tone (the build was accidentally silent) and couldn't tell bounce pads apart; all acted on ([results](docs/playtesting/round-2-results.md)) |
+| 1 | 7 Dec 2026 | `628c97d` | 3 | Done: 6 findings, all acted on ([results](docs/playtesting/round-1-results.md)) |
+| 2 | 22–23 Dec 2026 | `8a7e320` | 2 (1 returning, 1 new) | Done: players wanted music and sound effects that fit the cosy tone (the build was accidentally silent) and couldn't tell bounce pads apart; both acted on ([results](docs/playtesting/round-2-results.md)) |
+
+**Round 1 → round 2 (average ratings out of 5):** enjoyed playing **2.7 → 4.5**, HUD easy to read **3.0 → 5.0**, level layouts fair **3.0 → 4.5**, understood the goal **3.7 → 5.0**. Light was slightly harder to spot (5.0 → 4.0), and controls and camera dipped a little (4.7 → 4.0). The project ended after round 2, so its own fixes weren't playtested again.
 
 ## Project layout
 
