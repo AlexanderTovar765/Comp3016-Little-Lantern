@@ -10,31 +10,32 @@
 ## Ratings (1–5)
 
 | # | Statement | T1 | T2 | T3 | Average |
-|---|---|---|---|---|---|---|---|
-| 1 | Understood the goal | 4 | 3 | 4 | 
-| 2 | Controls easy to learn | 5 | 5 | 4 | 
-| 3 | Jumping responsive and fair | 5 | 5 | 5 | 
-| 4 | Camera easy to control | 4 | 5 | 5 | 
-| 5 | Could judge landings | 4 | 4 | 4 | 
-| 6 | Level layouts fair | 3 | 3 | 3 | 
-| 7 | Crystals easy to spot | 5 | 5 | 5 | 
-| 8 | Portal state clear | 5 | 5 | 4 | 
-| 9 | HUD easy to read | 3 | 3 | 3 | 
-| 10 | Ran smoothly | 5 | 5 | 5 | 
-| 11 | Sound added to the game | 0 | 0 | 0 | 
-| 12 | Enjoyed playing | 3 | 3 | 2 | 
-| 13 | Would play another level | 4 | 3 | 3 | 
+|---|---|---|---|---|---|
+| 1 | Understood the goal | 4 | 3 | 4 | 3.7 |
+| 2 | Controls easy to learn | 5 | 5 | 4 | 4.7 |
+| 3 | Jumping responsive and fair | 5 | 5 | 5 | 5.0 |
+| 4 | Camera easy to control | 4 | 5 | 5 | 4.7 |
+| 5 | Could judge landings | 4 | 4 | 4 | 4.0 |
+| 6 | Level layouts fair | 3 | 3 | 3 | 3.0 |
+| 7 | Crystals easy to spot | 5 | 5 | 5 | 5.0 |
+| 8 | Portal state clear | 5 | 5 | 4 | 4.7 |
+| 9 | HUD easy to read | 3 | 3 | 3 | 3.0 |
+| 10 | Ran smoothly | 5 | 5 | 5 | 5.0 |
+| 11 | Sound added to the game | 0 | 0 | 0 | n/a |
+| 12 | Enjoyed playing | 3 | 3 | 2 | 2.7 |
+| 13 | Would play another level | 4 | 3 | 3 | 3.3 |
 
-**Difficulty:** *(how many chose each option)*
-**Shadows / landing marker helped:** *(how many chose each option)*
+*0 for sound = not rated: there was no sound to judge in this build.*
 
 ## Performance in play
 
 | Tester | Seed | Finished? | Time | Falls | Help needed? |
 |---|---|---|---|---|---|
-| T1 | 1 | | | | |
+| T1 | 1 | Yes 1LVL | 43 Sec | 2 | No |
+| T2 | 1 | Yes 1LVL | 1 Min 13 Sec| 6 | Yes (Movement) |
+| T3 | 1 | Yes 2LVLS | 1 Min 30 Sec| 1 | No |
 
-*Average time on seed 1:* ____ *Average falls on seed 1:* ____
+*Average time on seed 1:* 57.9 Sec *Average falls on seed 1:* 3
 
 ## Findings
 
@@ -51,7 +52,7 @@ Most important first. "Severity": **high** = stops players or breaks the game, *
 
 ## What went well
 
--
+- The players generally enjoyed the game. It wasnt gripping which is an aspect I will improve, but they appreciated the simplicity of the platformer and the smooth controls.
 
 ## Changes made after this round
 
@@ -74,4 +75,4 @@ Found while making these changes: a cloud platform briefly stopped being solid w
 
 ## Quotes worth keeping
 
-> 
+> T3 finished 2 levels and said "Pretty boring". A note I have taken and used to improve Little Lantern.
