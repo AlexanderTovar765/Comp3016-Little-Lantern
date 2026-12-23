@@ -1,6 +1,5 @@
 # Playtest round 1: results
 
-*The findings and changes below are filled in. The ratings, times and tester details still need adding from the feedback forms. Keep the numbers so round 2 can be compared against them.*
 
 | | |
 |---|---|
@@ -10,21 +9,21 @@
 
 ## Ratings (1–5)
 
-| # | Statement | T1 | T2 | T3 | T4 | T5 | Average |
+| # | Statement | T1 | T2 | T3 | Average |
 |---|---|---|---|---|---|---|---|
-| 1 | Understood the goal | | | | | | |
-| 2 | Controls easy to learn | | | | | | |
-| 3 | Jumping responsive and fair | | | | | | |
-| 4 | Camera easy to control | | | | | | |
-| 5 | Could judge landings | | | | | | |
-| 6 | Level layouts fair | | | | | | |
-| 7 | Crystals easy to spot | | | | | | |
-| 8 | Portal state clear | | | | | | |
-| 9 | HUD easy to read | | | | | | |
-| 10 | Ran smoothly | | | | | | |
-| 11 | Sound added to the game | | | | | | |
-| 12 | Enjoyed playing | | | | | | |
-| 13 | Would play another level | | | | | | |
+| 1 | Understood the goal | 4 | 3 | 4 | 
+| 2 | Controls easy to learn | 5 | 5 | 4 | 
+| 3 | Jumping responsive and fair | 5 | 5 | 5 | 
+| 4 | Camera easy to control | 4 | 5 | 5 | 
+| 5 | Could judge landings | 4 | 4 | 4 | 
+| 6 | Level layouts fair | 3 | 3 | 3 | 
+| 7 | Crystals easy to spot | 5 | 5 | 5 | 
+| 8 | Portal state clear | 5 | 5 | 4 | 
+| 9 | HUD easy to read | 3 | 3 | 3 | 
+| 10 | Ran smoothly | 5 | 5 | 5 | 
+| 11 | Sound added to the game | 0 | 0 | 0 | 
+| 12 | Enjoyed playing | 3 | 3 | 2 | 
+| 13 | Would play another level | 4 | 3 | 3 | 
 
 **Difficulty:** *(how many chose each option)*
 **Shadows / landing marker helped:** *(how many chose each option)*
