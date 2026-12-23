@@ -104,13 +104,13 @@ void drawInstructions(UiRenderer& ui, float time) {
     y -= 56.0f * k;
     ui.text("GOAL", x, y, px, kGold);
     y -= line;
-    ui.text("GATHER EVERY SPARK OF LIGHT, THEN CARRY IT TO THE", x, y, px, kSoft);
+    ui.text("1. GATHER EVERY SPARK OF LIGHT, THEN WALK TO THE LIGHTHOUSE.", x, y, px, kSoft);
     y -= line;
-    ui.text("LIGHTHOUSE. IF ITS CANDLE BURNS DOWN FIRST, YOU LOSE A LANTERN.", x, y, px, kSoft);
+    ui.text("2. BE QUICK: ITS CANDLE BURNS DOWN. EACH SPARK ADDS MORE TIME.", x, y, px, kSoft);
     y -= line;
-    ui.text("3 LANTERNS. A TUMBLE COSTS ONE. SCORE = LIGHTHOUSES RELIT.", x, y, px, kSoft);
+    ui.text("3. % = YOUR LIVES. A FALL OR A BURNT-OUT CANDLE COSTS ONE.", x, y, px, kSoft);
     y -= line;
-    ui.text("NEW PLATFORMS APPEAR AS YOU GO. SIDE PATHS HIDE SPARE LANTERNS.", x, y, px, kSoft);
+    ui.text("4. EACH LIGHTHOUSE RELIT = 1 POINT. SIDE PATHS HIDE SPARE %.", x, y, px, kSoft);
 
     y -= line * 1.5f;
     const float controlsTop = y;
