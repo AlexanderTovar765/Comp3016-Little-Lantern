@@ -1,4 +1,4 @@
-# Feedback form: Skyward Ruins
+# Feedback form: Little Lantern
 
 *Thank you for testing! Your answers are anonymous.*
 
