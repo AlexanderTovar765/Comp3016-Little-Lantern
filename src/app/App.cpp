@@ -36,7 +36,7 @@ glm::vec4 platformColour(const PlatformDesc& p, size_t index) {
     // Cosy pass: softer, warmer colours. They tint the wooden tops and the stone sides.
     case PlatformType::Start:  return {0.45f, 0.72f, 0.40f, 1.0f};    // meadow green
     case PlatformType::Moving: return {0.40f, 0.60f, 0.98f, 1.0f};    // painted blue
-    case PlatformType::Bounce: return {1.00f, 0.58f, 0.28f, 1.0f};    // peach
+    case PlatformType::Bounce: return {0.90f, 0.22f, 0.20f, 1.0f};    // candy-cane red (drawn as a trampoline model)
     case PlatformType::Goal:   return {0.72f, 0.55f, 0.95f, 1.0f};    // lilac
     case PlatformType::Crumbling: return {0.95f, 0.80f, 0.60f, 1.0f}; // crate (wood is drawn in the shader)
     case PlatformType::Lift:   return {0.38f, 0.82f, 0.72f, 1.0f};    // mint
@@ -88,6 +88,7 @@ App::App(const AppOptions& options, const std::string& resourceRoot)
     m_lanternModel = std::make_unique<Model>(resourceRoot + "assets/models/lantern.obj");
     m_eyesModel = std::make_unique<Model>(resourceRoot + "assets/models/eyes.obj");
     m_cloudModel = std::make_unique<Model>(resourceRoot + "assets/models/cloud_puff.obj");
+    m_bouncePadModel = std::make_unique<Model>(resourceRoot + "assets/models/bounce_pad.obj");
     m_lampPostModel = std::make_unique<Model>(resourceRoot + "assets/models/lamp_post.obj");
     m_buntingPoleModel = std::make_unique<Model>(resourceRoot + "assets/models/bunting_pole.obj");
     m_buntingModel = std::make_unique<Model>(resourceRoot + "assets/models/bunting.obj");
@@ -175,6 +176,7 @@ void App::generate(uint32_t seed) {
     m_options.seed = seed;
     m_level = m_generator.generate(seed, m_run.levelNumber());
     m_decor = placeDecorations(m_level);
+    m_padBounceAge.assign(m_level.platforms.size(), 10.0f); // nobody has bounced yet
     // Lay out every platform's planks once; each frame only moves them.
     m_pieces.clear();
     size_t pieceCount = 0;
@@ -526,6 +528,7 @@ void App::fixedUpdate(float dt) {
         m_player.launch(m_physics.bounceSpeed);
         m_audio->play(Sound::Bounce);
         m_squash = 0.35f;
+        m_padBounceAge[static_cast<size_t>(m_player.groundIndex())] = 0.0f; // the trampoline squashes too
     } else if (events.landed) {
         if (events.landingSpeed > 6.0f) {
             m_audio->play(Sound::Land);
@@ -533,6 +536,9 @@ void App::fixedUpdate(float dt) {
         m_squash = std::clamp(events.landingSpeed * 0.02f, 0.0f, 0.3f); // harder landings squash more
     }
     m_squash *= std::exp(-9.0f * dt); // spring back to normal shape
+    for (float& age : m_padBounceAge) {
+        age += dt;
+    }
 
     // Checkpoint: the last start or normal platform the player stood on.
     if (m_player.isGrounded() && m_player.groundIndex() >= 0) {
@@ -641,6 +647,21 @@ RenderScene App::buildScene(float time, float alpha) const {
             ModelInstance cloud{m_cloudModel.get(), model};
             cloud.extraEmissive = glm::vec3(0.6f, 0.15f, 0.1f) * warning;
             s.models.push_back(cloud);
+            continue;
+        }
+        if (p.type == PlatformType::Bounce) {
+            // After playtest round 2: a holiday trampoline (candy-cane mat, coil springs). When
+            // someone bounces it squashes down on its springs and wobbles back, anchored at
+            // its base. The model is built to exactly kBouncePadHalfExtents.
+            const float age = i < m_padBounceAge.size() ? m_padBounceAge[i] : 10.0f;
+            const float give = 0.32f * std::exp(-5.0f * age) * std::cos(16.0f * age);
+            const float bottom = -p.halfExtents.y * size;
+            glm::mat4 pad = glm::translate(glm::mat4(1.0f), m_world->platformCentre(i, alpha));
+            pad = glm::translate(pad, glm::vec3(0.0f, bottom, 0.0f));
+            pad = glm::scale(pad, glm::vec3(1.0f, 1.0f - give, 1.0f));
+            pad = glm::translate(pad, glm::vec3(0.0f, -bottom, 0.0f));
+            pad = glm::scale(pad, size * p.halfExtents / kBouncePadHalfExtents);
+            s.models.push_back({m_bouncePadModel.get(), pad});
             continue;
         }
         const glm::vec4 tint = glm::mix(platformColour(p, i), glm::vec4(1.0f, 0.35f, 0.25f, 1.0f), 0.55f * warning);
@@ -999,7 +1020,7 @@ int App::run() {
             } else {
                 m_ui->begin(fb);
                 if (m_screen == TitleScreen) {
-                    menus::drawTitle(*m_ui, static_cast<float>(now), topScoreText());
+                    menus::drawTitle(*m_ui, static_cast<float>(now), topScoreText(), m_audio->hasSound());
                 } else if (m_screen == StoryScreen) {
                     menus::drawStory(*m_ui, static_cast<float>(now - m_screenStart));
                 } else {

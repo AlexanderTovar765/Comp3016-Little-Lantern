@@ -1130,6 +1130,27 @@ TEST(next_level_seed_is_random_unless_fixed) {
     CHECK(nextLevelSeed(kMaxRandomSeed, false, kMaxRandomSeed - 1) == 1u);
 }
 
+TEST(bounce_pads_are_full_size_trampolines) {
+    // After playtest round 2: bounce pads are drawn as a trampoline model built to exactly
+    // kBouncePadHalfExtents, so every bounce pad must be that size, and not a plank deck.
+    const LevelGenerator gen{JumpPhysics{}};
+    int pads = 0;
+    for (uint32_t seed = 1; seed <= 60; ++seed) {
+        const LevelDesc level = gen.generate(seed, 1 + static_cast<int>(seed % 6));
+        for (const PlatformDesc& p : level.platforms) {
+            if (p.type != PlatformType::Bounce) {
+                continue;
+            }
+            ++pads;
+            CHECK(!builtFromPieces(p.type));
+            CHECK_NEAR(p.halfExtents.x, kBouncePadHalfExtents.x, 1e-5f);
+            CHECK_NEAR(p.halfExtents.y, kBouncePadHalfExtents.y, 1e-5f); // not thinned like the plank decks
+            CHECK_NEAR(p.halfExtents.z, kBouncePadHalfExtents.z, 1e-5f);
+        }
+    }
+    CHECK(pads > 10); // the check above actually ran
+}
+
 } // This part of the code is for the namespace
 
 int main() {

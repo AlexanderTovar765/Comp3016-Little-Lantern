@@ -41,7 +41,7 @@ glm::vec3 sizeFor(PlatformType type, Rng& rng) {
     switch (type) {
     case PlatformType::Goal:      return {2.5f, 0.5f, 2.5f};
     case PlatformType::Moving:    return {1.3f, 0.35f, 1.3f};
-    case PlatformType::Bounce:    return {1.2f, 0.35f, 1.2f};
+    case PlatformType::Bounce:    return kBouncePadHalfExtents;
     case PlatformType::Crumbling: return {1.3f, 0.4f, 1.3f};
     case PlatformType::Lift:      return {1.3f, 0.35f, 1.3f};
     case PlatformType::Cloud:     return {rng.range(1.4f, 1.9f), 0.45f, rng.range(1.4f, 1.9f)};

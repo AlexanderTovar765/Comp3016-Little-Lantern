@@ -147,9 +147,51 @@ endif()
 # warning for every OpenGL call. The game uses its 4.1 path there (see core/Window.cpp).
 if(APPLE)
     target_compile_definitions(SkywardRuins PRIVATE GL_SILENCE_DEPRECATION)
+    # Sound on a Mac (for testing there): irrKlang's Mac library predates Apple-chip Macs,
+    # so Macs use Apple's own AVFoundation through src/audio/MacAudio.mm (Objective-C++).
+    # None of this is used on Windows, which keeps irrKlang.
+    if(NOT IRRKLANG_ROOT)
+        enable_language(OBJCXX)
+        target_sources(SkywardRuins PRIVATE src/audio/MacAudio.mm)
+        set_source_files_properties(src/audio/MacAudio.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+        target_compile_definitions(SkywardRuins PRIVATE SR_USE_MAC_AUDIO=1)
+        target_link_libraries(SkywardRuins PRIVATE "-framework Foundation" "-framework AVFoundation")
+        message(STATUS "Sound on macOS: Apple's AVFoundation")
+    endif()
 endif()
 
 # irrKlang (optional at build time so the project still compiles without the SDK)
+# After playtest round 2 (which ended up silent because IRRKLANG_ROOT hadn't been set on
+# that PC): if it isn't set, look for the SDK in the usual places first. Unzip the SDK into
+# external/ (e.g. external/irrKlang-64bit-1.6.0) or C:/libs/ and it is found automatically.
+if(NOT IRRKLANG_ROOT AND DEFINED ENV{IRRKLANG_ROOT})
+    set(IRRKLANG_ROOT "$ENV{IRRKLANG_ROOT}")
+endif()
+if(NOT IRRKLANG_ROOT AND NOT APPLE)
+    file(GLOB SR_IRRKLANG_CANDIDATES LIST_DIRECTORIES true
+        "${CMAKE_SOURCE_DIR}/external/irrKlang*"
+        "${CMAKE_SOURCE_DIR}/external/irrklang*"
+        "C:/libs/irrKlang*"
+        "C:/irrKlang*"
+        "$ENV{USERPROFILE}/Downloads/irrKlang*"
+        "$ENV{USERPROFILE}/Desktop/irrKlang*")
+    foreach(dir ${SR_IRRKLANG_CANDIDATES})
+        if(EXISTS "${dir}/include/irrKlang.h")
+            set(IRRKLANG_ROOT "${dir}")
+            message(STATUS "irrKlang SDK found automatically in ${dir}")
+            break()
+        endif()
+        get_filename_component(SR_IRRKLANG_NAME "${dir}" NAME)  # a zip unpacked into a folder of the same name
+        if(EXISTS "${dir}/${SR_IRRKLANG_NAME}/include/irrKlang.h")
+            set(IRRKLANG_ROOT "${dir}/${SR_IRRKLANG_NAME}")
+            message(STATUS "irrKlang SDK found automatically in ${IRRKLANG_ROOT}")
+            break()
+        endif()
+    endforeach()
+endif()
+if(NOT IRRKLANG_ROOT)
+    message(STATUS "irrKlang SDK not found: building WITHOUT SOUND. See 'Sound' in README.md (the title screen will say so too).")
+endif()
 if(IRRKLANG_ROOT)
     find_path(IRRKLANG_INCLUDE_DIR irrKlang.h PATHS "${IRRKLANG_ROOT}/include" NO_DEFAULT_PATH)
     find_library(IRRKLANG_LIBRARY NAMES irrKlang IrrKlang

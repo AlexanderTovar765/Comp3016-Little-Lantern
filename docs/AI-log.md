@@ -34,7 +34,9 @@ The brief permits and encourages AI use, provided I can explain and justify ever
 | 17 Dec | `62fd3bf` | Character detail pass | Asked for less-round redesigns, judged the original stronger, chose detailed clothes instead |
 | 17 Dec | `2c45a44` | Random levels every playthrough | Noticed that the levels always came in the same order |
 | 17 Dec | `8a7e320` | Documentation brought up to date | Asked for the documentation to be updated |
-| 23 Dec | *(this commit)* | macOS support (OpenGL 4.1 path) | Needed to build and test on my Mac over the break, without the university PCs |
+| 23 Dec | `2bf0397` | macOS support (OpenGL 4.1 path) | Needed to build and test on my Mac over the break, without the university PCs |
+| 23 Dec | *(previous commit)* | Playtest 2 fixes: music, sound effects, trampoline bounce pads | Ran playtest round 2 and reported the findings; chose irrKlang only at first, and an original tune |
+| 23 Dec | *(this commit)* | Mac sound for testing (AVFoundation) | Wanted to hear the music in the game on my Mac; checked that Windows would still use irrKlang |
 
 *Add later work (playtest round 2, report, video) as new entries below.*
 
@@ -353,6 +355,36 @@ Each entry has the same fields. The **"I changed / decided"** and **"I learned"*
 - **Checked by:**
   - AI: on a real OpenGL 4.1 core context (Mesa capped at 4.1 / GLSL 4.10) every shader compiled and the Debug build reported no OpenGL errors on levels 1, 2, 4 and 5, the title screen and a lighthouse ignition; the pictures matched the 4.5 version (the differences were no bigger than between two 4.5 runs, from clock-based animation); a full build with Clang had no warnings; 54 tests passing on GCC and Clang; the 4.5 path on Windows/Linux is unchanged.
   - Not checked by the AI: a real Mac. Me: ☐ built and played it on my Mac.
+- **I changed / decided:**
+- **I learned:**
+
+### 20. Playtest round 2 fixes: music, sound effects and bounce pads (23 Dec)
+
+- **I asked for:** the two changes from playtest round 2: audio that fits the tone ("something cheerful and holiday vibes", with sound effects), and bounce pads that look clearly different from ordinary platforms.
+- **The AI asked me** how to handle sound on my Mac (irrKlang's Mac library predates Apple-chip Macs, and irrKlang is no longer freely downloadable), what kind of music, and whether players had heard the existing effects. **I chose:** irrKlang only (the Mac build stays silent), an original cosy tune, and told it the playtest had been silent.
+- **The AI produced:**
+  - `tools/gen_audio.py`: a small synthesiser (bell tones, plucked strings, string pad, sleigh bells, a block-based Schroeder reverb) using only Python's standard library; an original 87-second waltz, "Lantern Waltz", looping seamlessly; and all 11 sound effects rebuilt to match
+  - music and softer wind looping in the game (`IrrKlangAudio::startAmbience`), and `IAudio::hasSound`
+  - CMake that finds the irrKlang SDK by itself in `external/`, `C:/libs/`, Downloads, Desktop or an environment variable, and a "NO SOUND IN THIS BUILD" notice on the title screen
+  - a trampoline bounce pad model (candy-cane mat, coil springs, gold star and knobs) that squashes when bounced, `kBouncePadHalfExtents`, a test, and the instructions key in the new colour
+  - the round 2 results document, README sections and this entry
+- **Checked by:**
+  - AI: the music's loudness, frequency balance and loop join measured (it can't listen); a rumble from the plucked bass found in the spectrogram and filtered out; the bounce pad model cut from 37,000 to 5,500 triangles after the first version came out too heavy; a 24-second clip recorded with the sound mixed in at the frames the game played each effect; 55 tests passing on GCC and Clang; Debug builds with no OpenGL errors on 4.5 and 4.1; CMake's irrKlang search tested with and without a stand-in SDK, and the irrKlang code compile-checked against a stand-in header (the real SDK wasn't available to it).
+  - Me: ☐ listened to the music and effects; ☐ built with the irrKlang SDK on Windows and heard it in the game.
+- **I changed / decided:**
+- **I learned:**
+
+### 21. Mac sound for testing (23 Dec)
+
+- **I asked for:** sound on my Mac after all, so I could test the music and effects in the game over the break. I was worried I'd have to change the code back for the Windows submission.
+- **The AI explained:** the Mac sound can sit alongside irrKlang, like the OpenGL 4.1 path: CMake builds it only on Apple, and Windows keeps using irrKlang, so nothing needs switching back.
+- **The AI produced:**
+  - `src/audio/MacAudio.mm` (Objective-C++): an `IAudio` backend using Apple's AVFoundation (`AVAudioPlayer`), with three voices per effect so quick repeats overlap, the music and wind looping at the same volumes as on Windows, and mute
+  - `soundFileName` and `kAllSounds` in `Audio.h`, shared by both backends; CMake builds the Mac file and links AVFoundation only on Apple
+  - `gen_audio.py` also writes `music.m4a` (macOS can't play OGG), and is now fully repeatable: the bell tones were seeded from the clock, so two runs gave slightly different files
+- **Checked by:**
+  - AI: the Mac file checked with Clang in ARC mode against stand-in Apple headers (it can't build for macOS); both audio branches compiled; Windows/Linux-style builds unchanged with GCC and Clang, 55 tests passing; two generator runs gave identical files.
+  - Me: ☐ heard the music and effects in the game on my Mac.
 - **I changed / decided:**
 - **I learned:**
 

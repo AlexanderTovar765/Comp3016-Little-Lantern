@@ -106,7 +106,9 @@ private:
     std::unique_ptr<Model> m_lampPostModel;
     std::unique_ptr<Model> m_buntingPoleModel;
     std::unique_ptr<Model> m_buntingModel;
-    std::vector<std::vector<PlatformPiece>> m_pieces; // cosy pass: each platform's planks and bricks
+    std::vector<std::vector<PlatformPiece>> m_pieces;
+    std::unique_ptr<Model> m_bouncePadModel;          // after playtest round 2: bounce pads are trampolines
+    std::vector<float> m_padBounceAge;                // per platform: seconds since someone bounced on it // cosy pass: each platform's planks and bricks
     std::vector<Decoration> m_decor;        // where they go on this level
     float m_puffTime = 0.0f;                // a cloud puff after a tumble: counts down from kPuffTime
     std::unique_ptr<IAudio> m_audio;        // irrKlang, or silent if built without it

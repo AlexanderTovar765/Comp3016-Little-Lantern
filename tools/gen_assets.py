@@ -4,6 +4,7 @@ third-party art or audio.
     python tools/gen_assets.py
 
 Writes:
+  assets/models/bounce_pad.obj   the holiday trampoline drawn for bounce pads
   assets/models/player.obj|.mtl   the scavenger: a hooded wanderer with a lantern staff and detailed clothes (faces +Z, feet at y = 0)
   assets/models/scarf_tail.obj|.mtl  one tail of the scavenger's scarf, drawn twice and swung by the game
   assets/models/lantern.obj|.mtl     the scavenger's lantern, which swings from its staff
@@ -18,14 +19,11 @@ Writes:
   assets/models/lighthouse_lamp.obj|.mtl  its lamp, drawn separately so it can light up
   assets/models/orb.obj|.mtl      a light particle (also used for glow halos)
   assets/models/beam.obj|.mtl     open cone for the lighthouse beam (drawn with additive blending)
-  assets/sounds/*.wav             synthesised 16-bit mono sound effects
+  assets/sounds/*.wav, music.ogg  sound effects and the "Lantern Waltz" music (made by gen_audio.py)
 """
 
 import math
 import os
-import random
-import struct
-import wave
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
 
@@ -790,80 +788,87 @@ def make_cozy_decor():
 
 # --------------------------------------------------------------------------- WAV synthesis
 
-RATE = 22050
+def make_bounce_pad():
+    """A holiday trampoline for bounce pads (added after playtest round 2: players said
+    bounce pads looked the same as ordinary platforms). A red-and-white candy-cane mat in
+    a wooden frame, sitting on a ring of metal coil springs on a sturdy wooden base, with
+    gold ornament knobs on the corners and a gold star in the middle.
+
+    Built at its real size, the bounce pad's box: half-size (1.2, 0.35, 1.2) centred on
+    the origin, top at y = 0.35 (where the player lands). The game squashes it down on its
+    springs when someone bounces."""
+    hx, hy = 1.2, 0.35
+    o = ObjBuilder()
+    # The base: a sturdy wooden box, with a lighter rim board round its top edge.
+    o.material("wood_dark")
+    o.box((-1.12, -hy, -1.12), (1.12, -0.07, 1.12))
+    o.material("wood")
+    o.box((-1.16, -0.09, -1.16), (1.16, -0.03, 1.16))
+    # Coil springs all round the edge, from the base up to the frame.
+    o.material("metal")
+    spots = []
+    for k in (-0.95, -0.32, 0.32, 0.95):
+        spots += [(k, -0.95), (k, 0.95)]
+    spots += [(-0.95, -0.32), (-0.95, 0.32), (0.95, -0.32), (0.95, 0.32)]
+    # Each spring is one continuous wire swept along a helix (rings of 5 points joined up),
+    # which keeps the whole pad light: about 300 triangles a spring.
+    y0, y1, turns, seg, wire = -0.03, 0.20, 4.0, 10, 0.016
+    for (sx, sz) in spots:
+        steps = int(turns * seg)
+        rings = []
+        for i in range(steps + 1):
+            a = 2.0 * math.pi * i / seg
+            centre = (sx + 0.065 * math.cos(a), y0 + (y1 - y0) * i / steps, sz + 0.065 * math.sin(a))
+            out = (math.cos(a), 0.0, math.sin(a))  # away from the spring's axis
+            up = (0.0, 1.0, 0.0)
+            rings.append([tuple(centre[k] + wire * (math.cos(2 * math.pi * j / 5) * out[k] + math.sin(2 * math.pi * j / 5) * up[k])
+                                for k in range(3)) for j in range(5)])
+        for r0, r1 in zip(rings, rings[1:]):
+            for j in range(5):
+                p00, p01, p10, p11 = r0[j], r0[(j + 1) % 5], r1[j], r1[(j + 1) % 5]
+                mid = [(p00[k] + p01[k]) / 2 for k in range(3)]
+                ring_c = [sum(q[k] for q in r0) / 5 for k in range(3)]
+                outward = [mid[k] - ring_c[k] for k in range(3)]
+                o.tri_out(p00, p01, p11, outward)
+                o.tri_out(p00, p11, p10, outward)
+    # The frame: four wooden boards round the mat.
+    o.material("wood")
+    o.box((-hx, 0.20, -hx), (hx, 0.33, -0.98))
+    o.box((-hx, 0.20, 0.98), (hx, 0.33, hx))
+    o.box((-hx, 0.20, -0.98), (-0.98, 0.33, 0.98))
+    o.box((0.98, 0.20, -0.98), (hx, 0.33, 0.98))
+    # The mat: candy-cane stripes, its top exactly where the player lands.
+    n = 11
+    for i in range(n):
+        x0 = -0.98 + 1.96 * i / n
+        x1 = -0.98 + 1.96 * (i + 1) / n
+        o.material("mat_red" if i % 2 == 0 else "mat_white")
+        o.box((x0, 0.27, -0.98), (x1, hy, 0.98))
+    # A gold star in the middle of the mat, and gold ornament knobs on the corners.
+    o.material("gold")
+    star = []
+    for k in range(10):
+        a = math.pi / 2 + 2 * math.pi * k / 10
+        r = 0.32 if k % 2 == 0 else 0.14
+        star.append((r * math.cos(a), hy + 0.004, -r * math.sin(a)))
+    for k in range(10):
+        o.tri_out((0.0, hy + 0.004, 0.0), star[k], star[(k + 1) % 10], (0, 1, 0))
+    for sx in (-1.0, 1.0):
+        for sz in (-1.0, 1.0):
+            o.ellipsoid((sx * 1.09, 0.39, sz * 1.09), (0.075, 0.075, 0.075), 10, 6)
+    o.save("bounce_pad", {
+        "wood": ((0.58, 0.38, 0.21), (0, 0, 0)),
+        "wood_dark": ((0.36, 0.23, 0.13), (0, 0, 0)),
+        "metal": ((0.78, 0.78, 0.82), (0.03, 0.03, 0.03)),
+        "mat_red": ((0.86, 0.16, 0.15), (0.06, 0.01, 0.01)),
+        "mat_white": ((0.97, 0.95, 0.9), (0.05, 0.05, 0.05)),
+        "gold": ((1.0, 0.78, 0.3), (0.25, 0.17, 0.04)),
+    })
 
 
-def save_wav(name, samples):
-    path = os.path.join(ROOT, "sounds", name)
-    peak = max(1e-6, max(abs(s) for s in samples))
-    scale = 0.85 / peak
-    with wave.open(path, "wb") as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(RATE)
-        w.writeframes(b"".join(struct.pack("<h", int(max(-1, min(1, s * scale)) * 32767)) for s in samples))
-    print("wrote", path, f"{len(samples) / RATE:.2f}s")
-
-
-def env(t, length, attack=0.005):
-    """Short attack then exponential-ish decay to zero at `length`."""
-    if t < attack:
-        return t / attack
-    return max(0.0, 1.0 - (t - attack) / (length - attack)) ** 2
-
-
-def sweep(f0, f1, length, wave_fn=math.sin, vibrato=0.0):
-    out, phase = [], 0.0
-    for i in range(int(RATE * length)):
-        t = i / RATE
-        f = f0 + (f1 - f0) * (t / length)
-        f *= 1.0 + vibrato * math.sin(2 * math.pi * 18 * t)
-        phase += 2 * math.pi * f / RATE
-        out.append(wave_fn(phase) * env(t, length))
-    return out
-
-
-def square(p):
-    return 1.0 if math.sin(p) >= 0 else -1.0
-
-
-def notes(freqs, note_len, overlap=1.0):
-    total = int(RATE * (note_len * len(freqs) + note_len * overlap))
-    out = [0.0] * total
-    for k, f in enumerate(freqs):
-        start = int(RATE * note_len * k)
-        for i in range(int(RATE * note_len * (1 + overlap))):
-            t = i / RATE
-            s = math.sin(2 * math.pi * f * t) + 0.3 * math.sin(4 * math.pi * f * t)
-            out[start + i] += s * env(t, note_len * (1 + overlap))
-    return out
-
-
-def noise_burst(length, lowpass=0.1, seed=1):
-    rnd = random.Random(seed)
-    out, y = [], 0.0
-    for i in range(int(RATE * length)):
-        y += lowpass * (rnd.uniform(-1, 1) - y)
-        out.append(y * env(i / RATE, length, 0.002))
-    return out
-
-
-def wind_loop(length=6.0, seed=7):
-    """Filtered noise with slow swells; cross-faded so it loops seamlessly."""
-    rnd = random.Random(seed)
-    n = int(RATE * length)
-    fade = int(RATE * 0.5)
-    raw, y = [], 0.0
-    for i in range(n + fade):
-        y += 0.02 * (rnd.uniform(-1, 1) - y)
-        t = i / RATE
-        swell = 0.6 + 0.4 * math.sin(2 * math.pi * t / length * 2) * math.sin(2 * math.pi * t / length * 3 + 1)
-        raw.append(y * swell)
-    out = raw[:n]
-    for i in range(fade):  # blend the tail into the head
-        a = i / fade
-        out[i] = raw[i] * a + raw[n + i] * (1 - a)
-    return out
+# Sounds and music: see tools/gen_audio.py (bell-and-wood sound effects and the "Lantern
+# Waltz" music, rebuilt after playtest round 2).
+import gen_audio  # noqa: E402  (lives next to this file)
 
 
 def main():
@@ -877,19 +882,9 @@ def main():
     make_orb()
     make_beam()
     make_cozy_decor()
+    make_bounce_pad()
 
-    save_wav("jump.wav", sweep(320, 720, 0.16, square))
-    save_wav("land.wav", noise_burst(0.12, 0.08, seed=2))
-    save_wav("collect.wav", notes([988, 1319, 1976], 0.06, overlap=2.0))
-    save_wav("bounce.wav", sweep(180, 900, 0.35, math.sin, vibrato=0.08))
-    save_wav("fall.wav", sweep(700, 120, 0.6, math.sin))
-    save_wav("portal.wav", notes([523, 659, 784, 1047, 1319], 0.08, overlap=3.0))
-    save_wav("win.wav", notes([523, 659, 784, 1047, 784, 1047, 1319, 1568], 0.11, overlap=2.0))
-    save_wav("wind_loop.wav", wind_loop())
-    # Added after playtest round 1
-    save_wav("extra_life.wav", notes([659, 880, 1319, 1760], 0.07, overlap=2.5))
-    save_wav("crumble.wav", noise_burst(0.45, 0.05, seed=5))
-    save_wav("game_over.wav", notes([523, 466, 392, 311, 262], 0.16, overlap=1.5))
+    gen_audio.make_audio(os.path.join(ROOT, "sounds"))  # every sound effect, plus the music
 
 
 if __name__ == "__main__":

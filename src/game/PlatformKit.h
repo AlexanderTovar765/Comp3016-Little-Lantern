@@ -29,8 +29,8 @@ struct PlatformPiece {
     float tone = 1.0f;      // small brightness variation, so no two planks look the same
 };
 
-// Platform types built from planks. Crumbling platforms are crates and cloud platforms
-// are fluffy clouds, so they are drawn differently.
+// Platform types built from planks. Crumbling platforms are crates, cloud platforms are
+// fluffy clouds and bounce pads are trampolines, so they are drawn differently.
 bool builtFromPieces(PlatformType type);
 
 // Makes every plank platform exactly one plank thick, so what you see is what you can

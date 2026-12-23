@@ -21,7 +21,7 @@ float rand01(uint32_t salt, uint32_t i) {
 } // namespace
 
 bool builtFromPieces(PlatformType type) {
-    return type != PlatformType::Crumbling && type != PlatformType::Cloud;
+    return type != PlatformType::Crumbling && type != PlatformType::Cloud && type != PlatformType::Bounce;
 }
 
 void makeDecksThin(LevelDesc& level) {

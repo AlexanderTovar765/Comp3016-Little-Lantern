@@ -13,13 +13,19 @@ class IAudio {
 public:
     virtual ~IAudio() = default;
     virtual void play(Sound sound) = 0;
-    virtual void startAmbience() = 0;
+    virtual void startAmbience() = 0;   // the music ("Lantern Waltz") and the wind, both looping
+    virtual bool hasSound() const = 0;   // false when built without irrKlang (e.g. on a Mac)
     virtual void setMuted(bool muted) = 0;
     virtual bool isMuted() const = 0;
 };
 
+// The file each sound effect is stored in (inside assets/sounds/), shared by every backend.
+const char* soundFileName(Sound sound);
+constexpr Sound kAllSounds[] = {Sound::Jump,       Sound::Land, Sound::Collect,   Sound::Bounce,  Sound::Fall,
+                                Sound::PortalOpen, Sound::Win,  Sound::ExtraLife, Sound::Crumble, Sound::GameOver};
+
 // Returns the irrKlang implementation when built with SR_USE_IRRKLANG and the
-// device opens, otherwise a silent implementation.
+// device opens (Windows, Linux), Apple's AVFoundation on macOS, otherwise a silent one.
 std::unique_ptr<IAudio> createAudio(const std::string& soundDirectory);
 
 } // namespace sr

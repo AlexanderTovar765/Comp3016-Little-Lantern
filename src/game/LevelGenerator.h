@@ -3,6 +3,7 @@
 #include "game/Physics.h"
 
 #include <cstdint>
+#include <glm/glm.hpp>
 #include <vector>
 
 namespace sr {
@@ -11,6 +12,10 @@ namespace sr {
 // playtest round 1 and are introduced one per level as the player progresses
 // (see unlockLevel): Crumbling (2), Lift (3), Cloud (4), Ice (5).
 enum class PlatformType { Start, Normal, Moving, Bounce, Goal, Crumbling, Lift, Cloud, Ice };
+
+// Every bounce pad is this size: the holiday trampoline model (tools/gen_assets.py,
+// make_bounce_pad) is built to exactly this box.
+constexpr glm::vec3 kBouncePadHalfExtents{1.2f, 0.35f, 1.2f};
 
 // The first level on which a platform type can appear.
 int unlockLevel(PlatformType type);

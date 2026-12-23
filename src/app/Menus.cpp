@@ -31,7 +31,7 @@ glm::vec4 blink(const glm::vec4& c, float time) {
 
 } // namespace
 
-void drawTitle(UiRenderer& ui, float time, const std::string& topScore) {
+void drawTitle(UiRenderer& ui, float time, const std::string& topScore, bool hasSound) {
     const glm::vec2 s = ui.screenSize();
     // Layout was designed for 1280x720; shrink it on smaller or narrower windows so nothing is cut off.
     const float k = std::min(s.y / 720.0f, s.x / 900.0f);
@@ -54,6 +54,12 @@ void drawTitle(UiRenderer& ui, float time, const std::string& topScore) {
     // Shows the OpenGL version actually in use: 4.5, or 4.1 on a Mac.
     ui.text(GLAD_GL_VERSION_4_2 ? "COMP3016  -  C++ / OPENGL 4.5" : "COMP3016  -  C++ / OPENGL 4.1", 16.0f * k, 16.0f * k, 2.0f * k,
             glm::vec4(1.0f, 1.0f, 1.0f, 0.6f));
+    // After playtest round 2 (played without sound by accident): say so, where it's easy
+    // to spot before a playtest starts. irrKlang isn't set up for this build.
+    if (!hasSound) {
+        ui.text("NO SOUND IN THIS BUILD - SEE README", s.x - 16.0f * k, 16.0f * k, 2.0f * k, glm::vec4(1.0f, 0.85f, 0.6f, 0.7f),
+                Align::Right);
+    }
 }
 
 void drawStory(UiRenderer& ui, float time) {
@@ -131,7 +137,7 @@ void drawInstructions(UiRenderer& ui, float time) {
         {"START", {0.45f, 0.72f, 0.40f, 1.0f}},
         {"PLATFORM", {0.66f, 0.46f, 0.28f, 1.0f}},
         {"MOVING", {0.40f, 0.60f, 0.98f, 1.0f}},
-        {"BOUNCE PAD", {1.00f, 0.58f, 0.28f, 1.0f}},
+        {"BOUNCE PAD", {0.90f, 0.22f, 0.20f, 1.0f}}, // candy-cane red, like the trampoline mat
         {"LIGHTHOUSE", {0.72f, 0.55f, 0.95f, 1.0f}},
         {"CRATE      L2", {0.80f, 0.60f, 0.38f, 1.0f}},
         {"LIFT       L3", {0.38f, 0.82f, 0.72f, 1.0f}},

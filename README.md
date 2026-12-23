@@ -4,7 +4,7 @@
 
 A cosy, procedurally generated 3D platformer in C++17 and **OpenGL 4.5 (core profile)**, built for COMP3016 Immersive Game Technologies. *(Developed as **Skyward Ruins**; renamed **Little Lantern** once the game found its identity. See [Changes from the proposal](#changes-from-the-proposal).)*
 
-**All milestones complete (5 of 5). Playtest round 1 done and acted on. Lightkeeper update, milestone 1.5 (the character), the cosy pass, plank platforms, the character detail pass and truly random levels added. Playtest round 2 is next.**
+**All milestones complete (5 of 5). Playtest rounds 1 and 2 done and acted on. Lightkeeper update, milestone 1.5 (the character), the cosy pass, plank platforms, the character detail pass, truly random levels, macOS support, and music, new sound effects and trampoline bounce pads (from round 2) added.**
 
 > *Long ago, the sky folk moved up above the clouds. The nights up here are long and very dark, so lighthouses guide everyone safely home. But every night their fires burn a little lower, and little sparks of light drift away on the wind. You are Little Lantern: gather the stray light, carry it home, and keep the lighthouses glowing.*
 
@@ -181,7 +181,20 @@ The 8 point lights are now chosen by importance (the player's light, the lightho
 | Heart model and new sounds | `tools/gen_assets.py` | An extruded heart model, plus extra-life, crumble and game-over sounds, all generated |
 | **Truly random levels** *(added later, from my own playing)* | `nextLevelSeed` in `game/RunState`, `main.cpp`, `App::nextSeed` | Every game used to start on seed 1 and count up, so the levels always came in the same order. Now each game starts on a **random seed**, and every new level and every new run after a game over gets a fresh random one (never the same level twice in a row). Starting with `--seed N` keeps the old behaviour (N, N+1, ...), and so do smoke tests, so tests, screenshots and seeds mentioned in this README can still be repeated exactly. R still restarts the same level, and N / B still step through seeds for practice |
 
-Platform colours show their type: meadow green = start, natural wood = normal, painted blue = moving, peach = bounce pad, lilac = the lighthouse's platform; from later levels, wobbly crates = crumbling, mint = lift, fluffy clouds = cloud, frosty planks = ice. *(Originally sand, orange, purple, terracotta, teal and lavender blocks; softened in the cosy pass.)*
+### Added after playtest round 2
+
+Players wanted **music that fits the cosy tone**, with **sound effects**, and said **bounce pads looked the same as ordinary platforms**. The round was played without sound by accident, because irrKlang hadn't been set up on that PC, so that is fixed too. See [the round 2 results](docs/playtesting/round-2-results.md).
+
+| Feature | Where | Notes |
+|---|---|---|
+| **Music: "Lantern Waltz"** | `tools/gen_audio.py`, `IrrKlangAudio::startAmbience` | An original cosy holiday waltz in G major (3/4 at 132 bpm): music box tune, sleigh bells on every beat, a plucked bass and harp "oom-pah-pah", soft strings and a small reverb. The second time round a glockenspiel doubles the tune an octave up. 87 seconds, looping seamlessly (the reverb tail is wrapped round to the start). Generated from scratch in Python and compressed to OGG (1.3 MB; plus an M4A copy for macOS), so there are no samples and no copyright questions. It plays quietly under the effects from the moment the game opens |
+| **New sound effects** | `tools/gen_audio.py` | All 11 rebuilt in the same bell-and-wood palette and key as the music (they were chiptune beeps): bell arpeggio for light, a wooden knock on planks, a springy "boing" for bounce pads, a slide and cloud "poof" for a tumble, a bell fanfare with sleigh bells when a lighthouse is relit, a lullaby phrase for "goodnight", softer wind |
+| **Sound that's hard to miss** | `CMakeLists.txt`, `menus::drawTitle`, `IAudio::hasSound` | CMake now finds the irrKlang SDK by itself (see [Sound](#sound-irrklang)). A build without sound shows **"NO SOUND IN THIS BUILD - SEE README"** on the title screen, so it is noticed before a playtest starts |
+| **Trampoline bounce pads** | `make_bounce_pad` in `tools/gen_assets.py`, `App::buildScene`, `kBouncePadHalfExtents` | A holiday trampoline: candy-cane striped mat in a wooden frame, on a ring of coil springs, with gold corner knobs and a gold star. It **squashes down on its springs and wobbles back** when you bounce. Bounce pads keep their full-height box (they aren't thinned like plank decks), with the top where it always was, so jumps are unchanged |
+
+![a bounce pad](docs/bounce-pad.png)
+
+Platform colours show their type: meadow green = start, natural wood = normal, painted blue = moving, candy-cane trampoline = bounce pad, lilac = the lighthouse's platform; from later levels, wobbly crates = crumbling, mint = lift, fluffy clouds = cloud, frosty planks = ice. *(Originally sand, orange, purple, terracotta, teal and lavender blocks; softened in the cosy pass.)*
 
 ## Building (Visual Studio 2022)
 
@@ -189,7 +202,15 @@ Platform colours show their type: meadow green = start, natural wood = normal, p
 2. Visual Studio configures CMake automatically. The first time, **GLFW and Assimp are downloaded** as zips from their official GitHub releases; Git does not need to be installed. Assimp is built with only the OBJ importer, but **the first build takes a few minutes**. Its source goes in `.deps/assimp` (a short path, to stay under Windows' path-length limit). GLM is bundled in `external/glm`.
 3. Choose **SkywardRuins.exe** as the startup item and press **F5**. The shaders and assets are copied next to the executable on every build.
 
-**Sound (irrKlang):** download the 64-bit irrKlang SDK from ambiera.com and unzip it, e.g. to `C:/libs/irrKlang-64bit-1.6.0`. In Visual Studio, open **Project → CMake Settings**, set the CMake variable `IRRKLANG_ROOT` to that folder and save. The irrKlang DLLs are copied next to the exe automatically. Without it, the game builds and runs silently (the console says "built without irrKlang").
+#### Sound (irrKlang)
+
+The game's sound uses the 64-bit **irrKlang 1.6** SDK. Without it the game still builds and runs, just silently, and the title screen says **"NO SOUND IN THIS BUILD - SEE README"**.
+
+1. Unzip the SDK into the project's **`external/`** folder (e.g. `external/irrKlang-64bit-1.6.0`), or into `C:/libs/`. CMake **finds it automatically** there, and also in your Downloads or Desktop, or wherever an `IRRKLANG_ROOT` environment variable points. You can still set the CMake variable `IRRKLANG_ROOT` yourself (Project → CMake Settings).
+2. Delete the CMake cache (Project → Delete Cache and Reconfigure) so it looks again. The CMake output says "irrKlang SDK found automatically in …".
+3. Build. The irrKlang DLLs are copied next to the exe automatically, and the console says "Audio: irrKlang".
+
+*Note:* Ambiera now only offers irrKlang downloads to existing licensees, so keep a copy of the SDK the module provided. On macOS the game uses Apple's built-in audio instead (see [Building on macOS](#building-on-macos-vs-code)).
 
 Command line:
 
@@ -233,11 +254,13 @@ cmake --build build -j
 ./build/SkywardRuins
 ```
 
-The console should say `Using the OpenGL 4.1 path (macOS)`. **Sound:** irrKlang's Mac library is an old Intel-only build, so on a Mac the game runs silently (just as it does on Windows without the SDK).
+The console should say `Using the OpenGL 4.1 path (macOS)` and `Audio: macOS (AVFoundation)`.
+
+**Sound on a Mac:** irrKlang's Mac library predates Apple-chip Macs, so on macOS the game plays its music and sound effects through Apple's own **AVFoundation** (part of macOS, not a third-party library) in `src/audio/MacAudio.mm`, an Objective-C++ file that CMake only builds on Apple. It plays `music.m4a`, because macOS can't play OGG. **Windows is unaffected**: it always uses irrKlang, and the Mac file isn't compiled there, so the same code works for testing on a Mac and for the Windows submission.
 
 ## Testing
 
-`sr_tests` (run with `ctest --output-on-failure`) has 54 tests and about 93,500 checks. They cover:
+`sr_tests` (run with `ctest --output-on-failure`) has 55 tests and about 91,600 checks. They cover:
 - AABB maths, the jump-reach formula, generator determinism, **every jump in 500 seeds being reachable**, no overlapping platforms, level structure, cube winding, the fly camera
 - *(milestone 2)* landing exactly on a platform, walls stopping movement, push-out from overlaps, the player settling on the ground, **jump height matching the formula**, short hops when jump is released early, coyote time, riding a moving platform, and the orbit camera's limits
 - *(milestone 2.5)* moving-platform movement matching the reported deltas, static platforms never moving, **the player staying on a generated moving platform for 5 seconds**, and a bounce reaching the predicted height
@@ -247,6 +270,7 @@ The console should say `Using the OpenGL 4.1 path (macOS)`. **Sound:** irrKlang'
 - *(playtest round 1)* the camera facing along the path; lives, score and game over; **new platform types appearing only from their level, and always on it**; longer levels; **side-path jumps reachable both ways** with the heart at the end; crumbling platforms falling and returning; **clouds only vanishing after flickering, and never solid while invisible**; lifts counting as reachable at their best height; ice making the player slide; **the high-score table staying in order, capped at 10, ignoring scores of 0, and surviving a save and load** (including a damaged file). The reachability, overlap and crystal tests now run over levels 1–6
 - *(cosy pass)* decorations standing on their own platform's top, **lamp posts only in the corners of big ordinary platforms** (about a third of them), bunting only on the start and goal platforms, and the same level always getting the same decorations; the new lantern glyph
 - *(cosy pass, planks)* the **chamfered box** mesh being closed, with every triangle facing outwards and matching its normal; on 40 generated levels, every plank platform being **exactly one plank thick**, **every plank fitting inside its platform**, the deck covering the whole top and sitting **exactly at the height the player stands on**, the layout being repeatable, and crates and clouds getting no planks; thinning a platform **keeping its top** (and leaving crates alone)
+- *(after playtest round 2)* every bounce pad being exactly the trampoline model's size, never a plank deck and never thinned
 - *(random levels)* the next seed counting up when `--seed` was given, and otherwise always being in range, never the level just played, and actually varying
 - *(milestone 1.5)* the lantern's pendulum hanging still at rest, swinging back when speeding up forwards (and holding the expected angle), overshooting and then settling within 2 seconds, swinging the other way when moving sideways, and never passing its limit
 - *(Lightkeeper update)* **the lighthouse burning down, going out exactly once and being rekindled**, never holding more than full fuel, longer levels getting more fuel; **an ignited lighthouse never going out or burning fuel**, and being fully lit after the ignition time; **every character in the story text existing in the pixel font**, and the relit lines repeating after the last one
@@ -309,11 +333,12 @@ Playtesting runs in rounds. Each round tests one tagged build, records the resul
 | [Playtest plan](docs/playtesting/playtest-plan.md) | Goals, session steps (about 15 minutes per tester) and what to record |
 | [Feedback form](docs/playtesting/feedback-form.md) | 13 rating questions (1–5), difficulty, and 5 open questions |
 | [Round 1 results](docs/playtesting/round-1-results.md) | Ratings, times and falls, findings and the changes made |
+| [Round 2 results](docs/playtesting/round-2-results.md) | Findings (music and sound, bounce pads) and the changes made |
 
 | Round | When | Build | Testers | Status |
 |---|---|---|---|---|
 | 1 | 7 Dec 2026 | `628c97d` | *(number)* | Done: 6 findings, all acted on ([results](docs/playtesting/round-1-results.md)) |
-| 2 | *(date)* | *(tag)* | | Planned: check the changes from round 1, the Lightkeeper update, the cosy pass, the plank platforms, the detailed character and random levels (does it feel like a game now, does it feel cosy, and do the levels feel different each time?) |
+| 2 | *(date)* | *(commit)* | *(number)* | Done: players wanted music and sound effects that fit the cosy tone (the build was accidentally silent) and couldn't tell bounce pads apart; all acted on ([results](docs/playtesting/round-2-results.md)) |
 
 ## Project layout
 
@@ -322,7 +347,7 @@ src/
   app/    App (main loop, screens), Menus (title + instructions), Hud and main()
   core/   Window (GLFW + GLAD), Input, GL debug output
   gfx/    Shader, Mesh, Model (Assimp), Texture, ShadowMap, Renderer, UiRenderer
-  audio/  IAudio + irrKlang and silent versions
+  audio/  IAudio + irrKlang (Windows, Linux), AVFoundation (MacAudio.mm, macOS only) and silent versions
   game/   (no OpenGL) LevelGenerator (platform types by level, side paths), Level (moving, crumbling and cloud platforms,
           crystals, hearts, portal), RunState (lives and score), HighScores (top 10, saved to a file), Lighthouse (fuel and ignition), Pendulum (the lantern's swing), Decor (where lamp posts and bunting go), PlatformKit (the planks each platform is built from),
           Story (all the story text), Physics (JumpPhysics + collision), Frustum, Player,
@@ -330,7 +355,7 @@ src/
   util/   Resource path lookup, PixelFont, Perlin noise, procedural textures
 shaders/  lit, shadow, sky, ui (.vert/.frag)
 assets/   models (OBJ/MTL) and sounds (WAV), generated by tools/gen_assets.py
-tools/    gen_assets.py
+tools/    gen_assets.py (models, and calls gen_audio.py), gen_audio.py (music and sound effects)
 tests/    Unit tests
 docs/     Screenshots, AI log, architecture diagram, playtesting documents
 .github/  CI workflow (build and test on Windows and Linux)
@@ -521,7 +546,7 @@ The game delivers everything the proposal promised. Some details changed during 
 | Debug keys: culling toggle on F2 | F1 wireframe, F2 free camera, F3 shadows, F4 landing marker, F5 culling | The free camera was added for debugging and testing culling. It took F2, and the debug keys were put in a logical order. |
 | HUD shapes drawn in a shader | Hand-drawn 5×7 pixel font, all drawn in one batched call | The HUD needed real text (crystals, timer, falls) and menu screens. A bitmap font in code needs no extra library or image files. |
 | A `Game` class runs the loop | `App` runs the loop and the screens | It also manages the title, instructions and game screens, so `App` is a more accurate name. |
-| 23 unit tests, about 6,700 checks | 54 tests, about 93,500 checks | Tests were added with every milestone and update: culling, noise, textures, moving platforms, crystal reachability, lives, the new platform types and side paths, the high-score table, the lighthouse, the lantern's swing, decorations, the plank platforms and random seeds. |
+| 23 unit tests, about 6,700 checks | 55 tests, about 91,600 checks | Tests were added with every milestone and update: culling, noise, textures, moving platforms, crystal reachability, lives, the new platform types and side paths, the high-score table, the lighthouse, the lantern's swing, decorations, the plank platforms, random seeds and bounce pads. |
 | Procedural terrain (a landscape below the level) | A procedural **sea of clouds** from the same Perlin-noise height field | Playtesters pointed out that a visible ground didn't fit a game called *Skyward* Ruins. The noise and mesh code is unchanged; the mesh is squeezed into cloud-sized billows and shaded as cloud, and the water was removed. |
 | Falls send you back to a checkpoint, with no limit | 3 lives, game over, and a score of levels cleared | Playtesters found the game endless with no sense of score. The falls counter is still shown on the level-complete screen. |
 | Moving platforms and bounce pads | Plus crumbling platforms, lifts, cloud platforms and ice, one new type per level | Playtesters had seen every platform type by the end of level 1. Introducing one type per level gives a sense of progression. |
@@ -536,7 +561,7 @@ The game delivers everything the proposal promised. Some details changed during 
 - **Squash and stretch** on jumping and landing, to make movement feel better.
 - **R fully restarts the level** (timer, falls and crystals), as the proposal describes. N and B switch to the next or previous seed.
 - *(After playtest round 1)* **bonus side paths with extra-life hearts**, the **camera turning to face forward** after a restart or fall, and the **texture fix** for moving platforms. See [the round 1 results](docs/playtesting/round-1-results.md).
-- *(Later updates)* the **Lightkeeper story** and night setting, the **hooded wanderer** with a swinging lantern, the **cosy pass** (rename, decorations, softer UI), **platforms built from real, instanced planks**, **detailed clothes** on the character (after trying three alternative designs), and **truly random levels** every time you play.
+- *(Later updates)* the **Lightkeeper story** and night setting, the **hooded wanderer** with a swinging lantern, the **cosy pass** (rename, decorations, softer UI), **platforms built from real, instanced planks**, **detailed clothes** on the character (after trying three alternative designs), **truly random levels** every time you play, **macOS support** (an OpenGL 4.1 path), and *(after playtest round 2)* **original music, new sound effects and trampoline bounce pads**.
 
 ## Known limitations and future work
 
@@ -551,8 +576,8 @@ This is my first OpenGL project, and most of these limitations come from learnin
 | **Models are flat-coloured (no textures), and the character has no skeleton.** Its moving parts (the swinging lantern, the scarf tails and the blinking eyes) are separate models, each moved with its own matrix on top of the body's. | How Assimp turns a file into vertex and index buffers, how a VAO describes the vertex layout to the GPU, and how a hierarchy of matrices can animate rigid parts without bones. | **Skeletal animation** (bone weights in the vertex data and bone matrices in the shader), so the cloak and legs could move as well. |
 | **Collision uses only axis-aligned boxes.** | Keeping game logic separate from OpenGL made physics easy to unit-test, but boxes can't rotate or slope. | Oriented boxes or capsules, or the optional PhysX library. |
 | **No rendering after effects** (bloom, anti-aliasing). Tone mapping and fog are done inside the lit shader. | The shadow map taught me off-screen **framebuffers**, but the main scene still goes straight to the screen. Effects like bloom need the whole scene in a framebuffer first. | Render to an HDR framebuffer, then apply bloom, tone mapping and FXAA as separate passes. |
-| **On macOS it runs on OpenGL 4.1, and silently.** At first the game didn't run on a Mac at all. | The project used three OpenGL 4.5 features (`glDrawElementsInstancedBaseInstance`, GLSL 4.50 and `KHR_debug`), but Apple stopped at OpenGL 4.1. Adding a 4.1 path showed how little of 4.5 the game really needed, and how `baseInstance` can be replaced by offsetting the attribute pointers. See [Building on macOS](#building-on-macos-vs-code). | Check the minimum OpenGL version a feature needs before using it, and learn Vulkan (through MoltenVK) or Metal for real Mac support. |
-| **Sound is 2D**, with no position in the world. | Audio was kept behind an `IAudio` interface, so the game still runs without irrKlang. | irrKlang's 3D sounds, using the camera as the listener. |
+| **On macOS it runs on OpenGL 4.1, with Apple's audio instead of irrKlang.** At first the game didn't run on a Mac at all. | The project used three OpenGL 4.5 features (`glDrawElementsInstancedBaseInstance`, GLSL 4.50 and `KHR_debug`), but Apple stopped at OpenGL 4.1. Adding a 4.1 path showed how little of 4.5 the game really needed, and how `baseInstance` can be replaced by offsetting the attribute pointers. See [Building on macOS](#building-on-macos-vs-code). | Check the minimum OpenGL version a feature needs before using it, and learn Vulkan (through MoltenVK) or Metal for real Mac support. |
+| **Sound is 2D**, with no position in the world, and the music is a single loop. | Audio was kept behind an `IAudio` interface, so the game still runs without irrKlang. | irrKlang's 3D sounds, using the camera as the listener. |
 | **The high-score table is one local file**, and initials are typed with the keyboard only. | Saving it as plain text was simple and easy to test, but anyone can edit it, and a gamepad player can't enter a name. | Letter-by-letter entry with the gamepad, and keeping best times per seed as well as levels cleared. |
 | **The cloud sea is a fixed height field**, not real volumetric cloud. | Re-using the terrain mesh showed how much the look depends on the shader rather than the geometry. Volumetric clouds would need ray marching through 3D noise, every pixel. | Ray-marched clouds in a full-screen pass, or layered transparent cloud sheets with depth fading. |
 | **Glows are drawn additively on top of a finished image**, so on bright surfaces they can clip to white. | Additive blending can't be undone: once a pixel reaches 1.0 it stays white. I hit this with halos in front of the white lighthouse wall. | Render to an HDR framebuffer and add bloom before tone mapping, so bright areas roll off smoothly. |
@@ -569,7 +594,7 @@ This is my first OpenGL project, and most of these limitations come from learnin
 
 ## Assets and credits
 
-All models and sounds are original, generated by `tools/gen_assets.py` (run `python tools/gen_assets.py`). The game uses the scavenger (with its lantern, eyes and scarf tails), lighthouse, lighthouse lamp, light orb, beam, cloud puff, lamp post and bunting models; the crystal, portal and heart models are still generated but no longer used. Textures are generated in code at start-up, and the font is hand-drawn in `util/PixelFont.cpp`. No third-party art or audio is used.
+All models, sounds and music are original, generated by `tools/gen_assets.py` and `tools/gen_audio.py` (run `python tools/gen_assets.py`; it needs only Python's standard library, plus ffmpeg if you want the music compressed to OGG). The music, "Lantern Waltz", is my own composition, synthesised note by note. The game uses the scavenger (with its lantern, eyes and scarf tails), lighthouse, lighthouse lamp, light orb, beam, cloud puff, lamp post, bunting and bounce-pad models; the crystal, portal and heart models are still generated but no longer used. Textures are generated in code at start-up, and the font is hand-drawn in `util/PixelFont.cpp`. No third-party art or audio is used.
 
 ## AI use
 
