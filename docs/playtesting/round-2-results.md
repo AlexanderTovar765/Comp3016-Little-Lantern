@@ -4,31 +4,31 @@
 
 | | |
 |---|---|
-| Date(s) | *(date)* |
+| Date(s) | *22-23/12/26* |
 | Build | *(commit, e.g. `8a7e320` "Documentation update")* |
-| Testers | *(number, and a one-line mix)* |
+| Testers | *(2 Testers)* |
 
 ## Ratings (1–5)
 
 The same 13 statements as round 1, so the two rounds can be compared. Statement 7 now means the sparks of light, and 8 the lighthouse.
 
-| # | Statement | T1 | T2 | T3 | T4 | T5 | Average | Round 1 |
+| # | Statement | T1 | T2 | Average | Round 1 |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Understood the goal | | | | | | | |
-| 2 | Controls easy to learn | | | | | | | |
-| 3 | Jumping responsive and fair | | | | | | | |
-| 4 | Camera easy to control | | | | | | | |
-| 5 | Could judge landings | | | | | | | |
-| 6 | Level layouts fair | | | | | | | |
-| 7 | Light easy to spot | | | | | | | |
-| 8 | Lighthouse state clear | | | | | | | |
-| 9 | HUD easy to read | | | | | | | |
-| 10 | Ran smoothly | | | | | | | |
-| 11 | Sound added to the game | | | | | | | |
-| 12 | Enjoyed playing | | | | | | | |
-| 13 | Would play another level | | | | | | | |
+| 1 | Understood the goal | 5 | 5 | | | | | |
+| 2 | Controls easy to learn | 3 | 5 | | | | | |
+| 3 | Jumping responsive and fair | 5 | 5 | | | | | |
+| 4 | Camera easy to control | 4 | 4 | | | | | |
+| 5 | Could judge landings | 3 | 5 | | | | | |
+| 6 | Level layouts fair | 4 | 5 | | | | | |
+| 7 | Light easy to spot | 4 | 4 | | | | | |
+| 8 | Lighthouse state clear | 5 | 5 | | | | | |
+| 9 | HUD easy to read | 5 | 5 | | | | | |
+| 10 | Ran smoothly | 5 | 5 | | | | | |
+| 11 | Sound added to the game | 5 | 4 | | | | | |
+| 12 | Enjoyed playing | 5 | 4 | | | | | |
+| 13 | Would play another level | 4 | 4 | | | | | |
 
-**Difficulty:** *(how many chose each option)*
+
 
 ## Findings
 
@@ -39,7 +39,7 @@ The same 13 statements as round 1, so the two rounds can be compared. Statement 
 
 ## What went well
 
--
+- The players returning and new liked the game. The new look I made before testing definetly influenced that but it created a more defined personality that both testers enjoyed. the changes from 1 to 2 were acknowledged by the returning tester, and overall the game is in a much clearer state that I feel more proud of.
 
 ## Changes made after this round
 
@@ -55,4 +55,4 @@ The same 13 statements as round 1, so the two rounds can be compared. Statement 
 
 ## Quotes worth keeping
 
->
+> The returning player who wasnt to interested in the original said "This is much better", and that made me smile.
