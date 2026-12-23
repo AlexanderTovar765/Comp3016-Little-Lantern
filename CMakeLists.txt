@@ -15,11 +15,9 @@ set(IRRKLANG_ROOT "" CACHE PATH "Path to the irrKlang SDK (the folder containing
 
 include(FetchContent)
 
-# -----------------------------------------------------------------------------
 # Dependencies (approved lab libraries): GLFW, GLAD, GLM
-# GLFW: an installed copy is used when present; otherwise its official release
+# This part of the code is the GLFW: an installed copy is used when present; otherwise its official release
 # archive is downloaded from GitHub when CMake configures the project.
-# -----------------------------------------------------------------------------
 if(NOT SR_FORCE_FETCH)
     find_package(glfw3 3.3 QUIET)
     find_package(assimp QUIET)
@@ -165,16 +163,22 @@ endif()
 # that PC): if it isn't set, look for the SDK in the usual places first. Unzip the SDK into
 # external/ (e.g. external/irrKlang-64bit-1.6.0) or C:/libs/ and it is found automatically.
 if(NOT IRRKLANG_ROOT AND DEFINED ENV{IRRKLANG_ROOT})
-    set(IRRKLANG_ROOT "$ENV{IRRKLANG_ROOT}")
+    file(TO_CMAKE_PATH "$ENV{IRRKLANG_ROOT}" IRRKLANG_ROOT)  # C:\libs\... -> C:/libs/...
 endif()
 if(NOT IRRKLANG_ROOT AND NOT APPLE)
+    # Windows gives the user folder with backslashes (C:\Users\...), which file(GLOB)
+    # can't search with, so turn them into forward slashes first.
+    set(SR_USER_HOME "")
+    if(DEFINED ENV{USERPROFILE})
+        file(TO_CMAKE_PATH "$ENV{USERPROFILE}" SR_USER_HOME)
+    endif()
     file(GLOB SR_IRRKLANG_CANDIDATES LIST_DIRECTORIES true
         "${CMAKE_SOURCE_DIR}/external/irrKlang*"
         "${CMAKE_SOURCE_DIR}/external/irrklang*"
         "C:/libs/irrKlang*"
         "C:/irrKlang*"
-        "$ENV{USERPROFILE}/Downloads/irrKlang*"
-        "$ENV{USERPROFILE}/Desktop/irrKlang*")
+        "${SR_USER_HOME}/Downloads/irrKlang*"
+        "${SR_USER_HOME}/Desktop/irrKlang*")
     foreach(dir ${SR_IRRKLANG_CANDIDATES})
         if(EXISTS "${dir}/include/irrKlang.h")
             set(IRRKLANG_ROOT "${dir}")
@@ -221,9 +225,9 @@ add_custom_target(copy_resources ALL
     COMMENT "Copying shaders and assets")
 add_dependencies(SkywardRuins copy_resources)
 
-# -----------------------------------------------------------------------------
+#
 # Unit tests (run with: ctest --output-on-failure)
-# -----------------------------------------------------------------------------
+# 
 if(SR_BUILD_TESTS)
     enable_testing()
     add_executable(sr_tests tests/test_main.cpp)
