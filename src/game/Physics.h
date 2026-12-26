@@ -27,18 +27,18 @@ struct JumpPhysics {
 };
 
 struct CollisionResult {
-    bool grounded = false;   // landed on top of something this step
+    bool grounded = false;   // This part of the code - landed on top of something this step
     bool hitCeiling = false;
     bool hitWall = false;
-    int groundIndex = -1;    // index of the collider stood on, -1 if none
+    int groundIndex = -1;    // This part of the code - index of the collider stood on, -1 if none
 };
 
-// Pushes a box out of any colliders it currently overlaps (e.g. when a moving
+// This part of the code - Pushes a box out of any colliders it currently overlaps (e.g. when a moving
 // platform slides into it). Resolves along the axis of least penetration.
 void resolvePenetration(glm::vec3& centre, const glm::vec3& halfExtents,
                         const std::vector<AABB>& colliders);
 
-// Moves a box by `displacement` through static colliders, resolving one axis at
+// This part of the code - Moves a box by `displacement` through static colliders, resolving one axis at
 // a time (X, then Z, then Y). Velocity components are zeroed on impact.
 CollisionResult moveAndCollide(glm::vec3& centre, const glm::vec3& halfExtents,
                                glm::vec3& velocity, const glm::vec3& displacement,
