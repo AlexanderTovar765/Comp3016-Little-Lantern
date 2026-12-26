@@ -15,7 +15,7 @@ set(IRRKLANG_ROOT "" CACHE PATH "Path to the irrKlang SDK (the folder containing
 
 include(FetchContent)
 
-# Dependencies (approved lab libraries): GLFW, GLAD, GLM
+# This part of the code - Dependencies (approved lab libraries): GLFW, GLAD, GLM
 # This part of the code is the GLFW: an installed copy is used when present; otherwise its official release
 # archive is downloaded from GitHub when CMake configures the project.
 if(NOT SR_FORCE_FETCH)
@@ -30,7 +30,7 @@ if(NOT TARGET glfw)
     set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
     set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
     set(GLFW_BUILD_WAYLAND OFF CACHE BOOL "" FORCE) # Linux only: X11 is enough
-    # Downloaded as a zip archive rather than cloned, so Git doesn't need to be installed
+    # This part of the code - Downloaded as a zip archive rather than cloned, so Git doesn't need to be installed
     # (university lab PCs often don't have it on the PATH that Visual Studio's CMake uses).
     FetchContent_Declare(glfw
         URL https://github.com/glfw/glfw/releases/download/3.4/glfw-3.4.zip
@@ -38,7 +38,7 @@ if(NOT TARGET glfw)
     FetchContent_MakeAvailable(glfw)
 endif()
 
-# GLM is header-only, so it is bundled in external/glm (MIT licence, external/glm/copying.txt).
+# This part of the code - GLM is header-only, so it is bundled in external/glm (MIT licence, external/glm/copying.txt).
 # No download is needed, which makes the project build on PCs without internet or Git.
 if(NOT TARGET glm::glm)
     add_library(glm INTERFACE)
@@ -46,7 +46,7 @@ if(NOT TARGET glm::glm)
     add_library(glm::glm ALIAS glm)
 endif()
 
-# Assimp (model loading). Downloaded as a zip like GLFW, so Git isn't needed. Only the
+# This part of the code - Assimp (model loading). Downloaded as a zip like GLFW, so Git isn't needed. Only the
 # OBJ importer is built, which keeps the first build to a few minutes. Its source goes
 # in a short folder (.deps/assimp) because Assimp has very deep file paths that can
 # go past Windows' 260-character path limit inside Visual Studio's build folder.
@@ -73,11 +73,11 @@ endif()
 
 find_package(OpenGL REQUIRED)
 
-# GLAD (generated for OpenGL 4.5 core profile, checked into external/glad)
+# This part of the code - GLAD (generated for OpenGL 4.5 core profile, checked into external/glad)
 add_library(glad STATIC external/glad/src/glad.c)
 target_include_directories(glad PUBLIC external/glad/include)
 
-# -----------------------------------------------------------------------------
+# This part of the code - -----------------------------------------------------------------------------
 # sr_core: game logic with no OpenGL, so it can be unit-tested
 # -----------------------------------------------------------------------------
 add_library(sr_core STATIC
@@ -109,7 +109,7 @@ else()
     target_compile_options(sr_core PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-# -----------------------------------------------------------------------------
+# This part of the code - -----------------------------------------------------------------------------
 # The executable
 # -----------------------------------------------------------------------------
 add_executable(SkywardRuins
@@ -141,11 +141,11 @@ else()
     target_compile_options(SkywardRuins PRIVATE -Wall -Wextra)
 endif()
 
-# macOS: Apple marks OpenGL as deprecated (it still works, up to 4.1), which would print a
+# This part of the code - macOS: Apple marks OpenGL as deprecated (it still works, up to 4.1), which would print a
 # warning for every OpenGL call. The game uses its 4.1 path there (see core/Window.cpp).
 if(APPLE)
     target_compile_definitions(SkywardRuins PRIVATE GL_SILENCE_DEPRECATION)
-    # Sound on a Mac (for testing there): irrKlang's Mac library predates Apple-chip Macs,
+    # This part of the code - Sound on a Mac (for testing there): irrKlang's Mac library predates Apple-chip Macs,
     # so Macs use Apple's own AVFoundation through src/audio/MacAudio.mm (Objective-C++).
     # None of this is used on Windows, which keeps irrKlang.
     if(NOT IRRKLANG_ROOT)
@@ -158,7 +158,7 @@ if(APPLE)
     endif()
 endif()
 
-# irrKlang (optional at build time so the project still compiles without the SDK)
+# This part of the code - irrKlang (optional at build time so the project still compiles without the SDK)
 # After playtest round 2 (which ended up silent because IRRKLANG_ROOT hadn't been set on
 # that PC): if it isn't set, look for the SDK in the usual places first. Unzip the SDK into
 # external/ (e.g. external/irrKlang-64bit-1.6.0) or C:/libs/ and it is found automatically.
@@ -166,7 +166,7 @@ if(NOT IRRKLANG_ROOT AND DEFINED ENV{IRRKLANG_ROOT})
     file(TO_CMAKE_PATH "$ENV{IRRKLANG_ROOT}" IRRKLANG_ROOT)  # C:\libs\... -> C:/libs/...
 endif()
 if(NOT IRRKLANG_ROOT AND NOT APPLE)
-    # Windows gives the user folder with backslashes (C:\Users\...), which file(GLOB)
+    # This part of the code - Windows gives the user folder with backslashes (C:\Users\...), which file(GLOB)
     # can't search with, so turn them into forward slashes first.
     set(SR_USER_HOME "")
     if(DEFINED ENV{USERPROFILE})
@@ -218,14 +218,14 @@ if(IRRKLANG_ROOT)
     endif()
 endif()
 
-# Copy the shaders next to the executable on every build
+# This part of the code - Copy the shaders next to the executable on every build
 add_custom_target(copy_resources ALL
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/shaders" "$<TARGET_FILE_DIR:SkywardRuins>/shaders"
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/assets"  "$<TARGET_FILE_DIR:SkywardRuins>/assets"
     COMMENT "Copying shaders and assets")
 add_dependencies(SkywardRuins copy_resources)
 
-#
+# 
 # Unit tests (run with: ctest --output-on-failure)
 # 
 if(SR_BUILD_TESTS)
