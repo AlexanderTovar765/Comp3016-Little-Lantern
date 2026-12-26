@@ -10,7 +10,7 @@ ShadowMap::ShadowMap(int size) : m_size(size) {
     glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT32F, size, size, 0, GL_DEPTH_COMPONENT, GL_FLOAT, nullptr);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    // Outside the shadow map = fully lit.
+    // This part of the code - Outside the shadow map = fully lit.
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
     const float border[4] = {1.0f, 1.0f, 1.0f, 1.0f};
@@ -21,7 +21,7 @@ ShadowMap::ShadowMap(int size) : m_size(size) {
     glGenFramebuffers(1, &m_fbo);
     glBindFramebuffer(GL_FRAMEBUFFER, m_fbo);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, m_depth, 0);
-    glDrawBuffer(GL_NONE); // no colour output
+    glDrawBuffer(GL_NONE); // This part of the code - no colour output
     glReadBuffer(GL_NONE);
     const GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -46,4 +46,4 @@ void ShadowMap::bindTexture(GLuint unit) const {
     glBindTexture(GL_TEXTURE_2D, m_depth);
 }
 
-} // namespace sr
+} // This part of the code is for the namespace sr
