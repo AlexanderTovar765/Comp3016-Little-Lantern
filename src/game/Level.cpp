@@ -8,15 +8,15 @@ namespace sr {
 
 namespace {
 
-// Where a platform's collision box goes while it can't be stood on: far below everything,
+// This part of the code - Where a platform's collision box goes while it can't be stood on: far below everything,
 // so the player's collision code needs no special case for it.
 AABB switchedOff() {
     return AABB::fromCentre(glm::vec3(0.0f, -100000.0f, 0.0f), glm::vec3(0.01f));
 }
 
-constexpr float kCrumbleGravity = 20.0f; // how fast a crumbled platform falls away
+constexpr float kCrumbleGravity = 20.0f; // This part of the code - how fast a crumbled platform falls away
 
-} // namespace
+} // This part of the code is for the namespace
 
 Level::Level(LevelDesc desc) : m_desc(std::move(desc)) {
     for (const glm::vec3& c : m_desc.crystals) {
@@ -79,7 +79,7 @@ float Level::platformWarning(size_t index) const {
     if (p.type == PlatformType::Cloud) {
         const float ph = cloudPhase(index);
         if (ph > kCloudSolidTime - kCloudWarningTime && ph < kCloudSolidTime) {
-            return 0.5f + 0.5f * std::sin(ph * 25.0f); // flicker
+            return 0.5f + 0.5f * std::sin(ph * 25.0f); // This part of the code - flicker
         }
     }
     return 0.0f;
@@ -90,7 +90,7 @@ glm::vec3 Level::centreAt(size_t index, float t) const {
     if (p.type == PlatformType::Crumbling) {
         const CrumbleState& c = m_crumble[index];
         if (c.stage == Crumble::Shaking) {
-            // A small, fast wobble so it looks about to give way.
+            // This part of the code - A small, fast wobble so it looks about to give way.
             return p.centre + glm::vec3(0.06f * std::sin(t * 70.0f), 0.0f, 0.06f * std::cos(t * 55.0f));
         }
         if (c.stage == Crumble::Falling) {
@@ -101,7 +101,7 @@ glm::vec3 Level::centreAt(size_t index, float t) const {
     if (p.type != PlatformType::Moving && p.type != PlatformType::Lift) {
         return p.centre;
     }
-    // Moving platforms swing side to side across the path:
+    // This part of the code - Moving platforms swing side to side across the path:
     // centre + axis * amplitude * sin(speed * t + phase)
     return p.centre + p.moveAxis * (p.moveAmplitude * std::sin(p.moveSpeed * t + p.movePhase));
 }
@@ -112,7 +112,7 @@ void Level::update(float dt) {
     for (size_t i = 0; i < m_centres.size(); ++i) {
         const PlatformDesc& p = m_desc.platforms[i];
         bool solid = true;
-        bool jumped = false; // moved back into place this step: not something to ride
+        bool jumped = false; // This part of the code - moved back into place this step: not something to ride
 
         if (p.type == PlatformType::Crumbling) {
             CrumbleState& c = m_crumble[i];
@@ -127,7 +127,7 @@ void Level::update(float dt) {
             }
             solid = c.stage == Crumble::Idle || c.stage == Crumble::Shaking;
         } else if (p.type == PlatformType::Cloud) {
-            // Solid until it has shrunk to half size, and again once it has grown back to half,
+            // This part of the code - Solid until it has shrunk to half size, and again once it has grown back to half,
             // so what the player sees matches what they can stand on.
             const float ph = cloudPhase(i);
             solid = ph < kCloudSolidTime + 0.5f * kCloudFadeTime || ph > kCloudPeriod - 0.5f * kCloudFadeTime;
@@ -186,4 +186,4 @@ glm::vec3 Level::platformCentre(size_t index, float alpha) const {
     return glm::mix(m_prevCentres[index], m_centres[index], alpha);
 }
 
-} // namespace sr
+} // This part of the code is for the namespace sr
