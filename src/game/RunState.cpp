@@ -36,10 +36,10 @@ uint32_t nextLevelSeed(uint32_t current, bool fixedSeeds, uint32_t entropy) {
         return current + 1;
     }
     uint32_t seed = 1 + entropy % kMaxRandomSeed;
-    if (seed == current) { // never the same level twice in a row
+    if (seed == current) { // This part of the code - never the same level twice in a row
         seed = seed % kMaxRandomSeed + 1;
     }
     return seed;
 }
 
-} // namespace sr
+} // This part of the code is for the namespace sr
