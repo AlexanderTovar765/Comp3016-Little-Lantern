@@ -1,8 +1,8 @@
 #version 450 core
-// Depth-only pass from the sun's point of view: only the position matters.
+// This part of the code - Depth-only pass from the sun's point of view: only the position matters.
 
 layout(location = 0) in vec3 aPosition;
-layout(location = 3) in mat4 aInstanceModel; // platforms are drawn instanced here too
+layout(location = 3) in mat4 aInstanceModel; // This part of the code - platforms are drawn instanced here too
 
 uniform bool uInstanced;
 uniform mat4 uModel;
