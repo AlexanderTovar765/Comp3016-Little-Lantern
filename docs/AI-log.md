@@ -54,7 +54,7 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
 - **I changed / decided:**
   - Not to push the full prototype at once, but to rebuild it in milestones and commit each one.
   - *(proposal edits, approval outcome — fill in)*
-- **I learned:**
+- **I learned:** That OpenGL was going to require my full attention to learn and figure out the mechanics to create a working game.
 
 ### 1. Milestone 1 (20 Nov, `7751fa5`) — B
 
@@ -64,23 +64,23 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
 - **I changed / decided:**
   - Added explanatory comments ("This part of the code is for…") throughout the code before pushing.
   - *(any other changes)*
-- **I learned:**
+- **I learned:** OpenSource is quite helpful with code building while not being quite perfect. I needed to make edits but it cut down my development time significantly.
 
 ### 2. Milestone 2 (24 Nov, `b2c2398`) — M
 
 - **My goal:** the next milestone, built on my GitHub version without removing my changes.
 - **I built:** `Player` (acceleration, variable jump height, coyote time, jump buffering), collision with anti-tunnelling (`Physics`), the fixed 120 Hz timestep with interpolation, `OrbitCamera`, checkpoints, and 9 new tests (19 in total).
 - **Checked by:** me — 19 tests, screenshots, Debug GL check. ☐ Built and ran it in VS 2022.
-- **I changed / decided:**
-- **I learned:**
+- **I changed / decided:** No changes.
+- **I learned:** How to create a moving camera in a 3d space, took a while since my only prior experience was in unity engine. having it on visual studio took time to learn and get right.
 
 ### 2.5. Milestone 2.5 (27 Nov, `0e645eb`) — B
 
 - **I asked for:** milestone 3 split in two, with half now and half another day.
 - **I built with OpenCode:** `Level` (moving platforms that carry the player), bounce pads, and 4 new tests (23 in total), including a 5-second ride on a generated moving platform.
 - **Checked by:** OpenCode and me — 23 tests, Debug GL check. ☐ Built and ran it in VS 2022.
-- **I changed / decided:**
-- **I learned:**
+- **I changed / decided:** All placeholders put in by Open Source with what I learned on lecture slides to build the new implementations.
+- **I learned:** Open Source code works best as building templates with placeholders I can write the bulk of into.
 
 ### 3. Milestone 3 (30 Nov, `e8d348f`) — M
 
@@ -94,7 +94,7 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
 - **I changed / decided:**
   - Added the menu screens, which were not in the proposal.
   - *(any other changes)*
-- **I learned:**
+- **I learned:** Nothing major from this week as the previous one had most dificulties, but felt it was important to add the exit portal and crystals and title before making them function in game.
 
 ### 4. Milestone 4 (3 Dec, `a880903`) — B
 
@@ -106,13 +106,13 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
   - Assimp loading (`Model`), with OBJ/MTL models made by `tools/gen_assets.py`
   - point lights, F3 and F4 toggles, and 5 new tests (33 in total)
 - **Checked by:** OpenCode and me — 33 tests, a shadows on/off screenshot comparison, a build with Git hidden and Assimp downloaded as a zip, Debug GL check. ☐ Built and ran it in VS 2022.
-- **I changed / decided:**
-- **I learned:**
+- **I changed / decided:** Open Sources instructions on making a model for the game, it gave me a set to make a bunch of shapes put together and I took that and made it into a more recogniable avatar.
+- **I learned:** Open Source can give instructions on how to do sections im not familiar with. instead of a youtube tutorial I can have it teach me how to do something step by step and tell it a problem I have and it will solve it. 
 
 ### 5. Milestone 5 (6 Dec, `b696fe6`) — B
 
 - **I asked for:** the last milestone. Then I asked for a check against everything needed for a high mark, and a cross-check against my proposal.
-- **I built with OpenCode:**
+- **I built:**
   - instanced rendering, frustum culling and the HUD
   - irrKlang audio behind `IAudio`, with a silent fallback, and synthesised sound effects
   - squash and stretch, and a grey locked portal
@@ -124,14 +124,14 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
 - **I changed / decided:**
   - Fixed the R key to match the proposal.
   - Kept the other differences and justified them in the README and report ("Changes from the proposal").
-- **I learned:**
+- **I learned:** Open Sources is difficult at scripting irrKlang audio for me. It builds it but when I put in my changes they make the audio not work in game, decided to scrap it and went back to how I built it with The Scarygon Trail.
 
 ### 6. Playtesting preparation (6 Dec, `51704d9`) — M
 
 - **My goal:** to decide what to add to the repository for playtesting, then create a folder to commit.
 - **I wrote:** a playtest plan, a feedback form (13 ratings and 5 open questions), a results template, and the README's Playtesting section.
 - **I changed / decided:** run round 1 in the week of 7 December. *(changes to the questions)*
-- **I learned:**
+- **I learned:** Nothing this week. Done playtesting in the past, including when it came to games and what needed to be done before to do it.
 
 ### 7. Documentation and CI (6 Dec, `628c97d`) — O
 
@@ -141,8 +141,8 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
   - the README sections on changes from the proposal, architecture (UML), performance, and limitations and future work
   - a GitHub Actions workflow that builds on Windows and Linux and runs the tests
 - **Checked by:** OpenCode and me — the suggested additions were checked against the repository before I chose which to keep.
-- **I changed / decided:**
-- **I learned:**
+- **I changed / decided:** Open Sources suggestions were elements I had in previous project that I had not put in at that moment, however the read me changes helped to add more information and evidence which I had lost marks on previously.
+- **I learned:** Open Source can be a good tool to view your work and ask for improvements.
 
 ### 8. Playtest 1 fixes (7 Dec) — M
 
@@ -171,8 +171,8 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
   - N and B still change the seed but not the level (practice and testing).
   - The name stays: the ruins now float above clouds.
   - One of my comments was reworded because it was no longer true (`back() = goal`); its "This part of the code is for the…" wording was kept.
-- **I changed / decided:**
-- **I learned:**
+- **I changed / decided:** Nothing (in terms of Open Source)
+- **I learned:** I wasnt happy with my game. One of the playtesters quotes had really stuck with me and it made me reevaluate what I wanted out of my game. I decided to do a major overhaul after adding the minor fixes.
 
 ### 9. High-score table (7 Dec) — M
 
@@ -184,8 +184,8 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
   - a `--highscores FILE` option
   - 2 new tests (45 in total)
 - **Checked by:** me — 45 tests passing; real key presses sent to the running game (typing, Backspace, Enter, then checking the saved file); a score landing 7th in a fuller table; the title screen; a Debug build with no OpenGL errors. ☐ Tried it in VS 2022, ☐ closed and reopened the game to check the score stayed.
-- **I changed / decided:**
-- **I learned:**
+- **I changed / decided:** Nothing (in terms of Open Source)
+- **I learned:** Nothing for this week, a previous project taught me mechanics on implementing a highscore system, it was just a matter of working on it.
 
 ### 10. HUD fixes from my own playing (10 Dec) — M
 
@@ -195,8 +195,8 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
   - The life cap went from 5 to 9. Above 5 lives the HUD shows a heart and a count (e.g. "♥ X7").
   - The lives test now fills up to the cap instead of assuming 5.
 - **Checked by:** me — 45 tests passing; screenshots with 3, 5, 7 and 9 lives up to level 124 and score 123. ☐ Checked in VS 2022.
-- **I changed / decided:**
-- **I learned:**
+- **I changed / decided:** Nothing (in terms of Open Source)
+- **I learned:** That if a player somehow reached above 5 lines there was no way of registering that in place in the game.
 
 ### 11. Lightkeeper update: identity and narrative (10 Dec) — B
 
@@ -216,8 +216,8 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
 - **Checked by:** OpenCode and me — 48 tests passing; screenshots of every screen and every lighthouse state; a Debug build with no OpenGL errors, including during the ignition and beams; a test run with tiny fuel, so the lighthouse ran out and cost lives through to game over.
   - Two problems were found and fixed during the checks: the night was not dark enough, and halos and the carried light clipped to white against the white tower.
   - ☐ Played it in VS 2022.
-- **I changed / decided:**
-- **I learned:**
+- **I changed / decided:** Open Sources visuals parts in the code to set a better mood.
+- **I learned:** Open Source can build large sections of small elements of the game without major changes from myself. Although I dont want to rely on it completely to make sure I never lose my skills.
 
 ### 12. Milestone 1.5: the scavenger (12 Dec) — B
 
@@ -242,8 +242,8 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
   - the eyes as a separate model, so they can blink every few seconds
   - a warm teal cloak with a cream cape and hood rim, and a bigger, rounder hood with a pom-pom
 - **Checked by:** OpenCode and me — close-ups of the face and from three-quarters. The face first intersected the inside of the hood, leaving a band across the forehead; it was rebuilt as a flatter disc that sits in front of the hood.
-- **I changed / decided:**
-- **I learned:**
+- **I changed / decided:** Open Sources design for the main character, after going back and forth on designs I on a whim made one that looked happier than previous ones and, combined with the dark lighting and maybe the holiday season. Made me want to fully commit to a cozy 3d platformer thats designed for a holiday play.
+- **I learned:** Open source and me planning and trial erroring together. without the sections where we would go back and forth on designs I would have never settled on the one that became little lantern.
 
 ### 13. Cosy pass: Little Lantern (12 Dec) — B
 
@@ -264,8 +264,8 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
 - **Checked by:** OpenCode and me — 50 tests passing; screenshots of every screen and platform type, a tumble, the spare lantern, game over and the high scores; a Debug build with no OpenGL errors.
   - Fixed during the checks: dark spots on top of the clouds (normals at the poles of rounded shapes), and the instructions key crowding the prompt.
   - ☐ Played it in VS 2022.
-- **I changed / decided:**
-- **I learned:**
+- **I changed / decided:** I created the new story platforms and lantern lives from open sources ideas.
+- **I learned:** Open source can be used to come up with ideas that lead to a better game, although similarly, I dont want to rely on it all the time for this because my own creativity should be what make little lantern what it is.
 
 ### 14. Planks and bricks as real geometry (12 Dec) — M
 
@@ -279,8 +279,8 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
 - **Checked by:** me — 52 tests passing; a Debug build with no OpenGL errors on levels 1, 2, 4 and 5; screenshots at night and relit, close up on the bricks, and next to ice, moving, crate and cloud platforms.
   - Fixed during the checks: a test caught that if every plank happened to sink slightly, the deck sat below where the player stands, so only every third plank may sit low now.
   - ☐ Played it in VS 2022.
-- **I changed / decided:**
-- **I learned:**
+- **I changed / decided:** Nothing (in terms of Open Source)
+- **I learned:** Nothing this week as well. Spent my time building the new designs for platforms without Open source after its suggestions to improve the game were strong, and I wanted to do something all myself.
 
 ### 15. Thicker planks, no brick base (13 Dec) — M
 
@@ -293,7 +293,7 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
 - **Checked by:** me — 53 tests passing, including all the existing jump-reachability tests (the jumps only use platform tops, so they are unchanged); a Debug build with no OpenGL errors on levels 1, 3 and 5; screenshots of plain, frosty, painted and lighthouse platforms.
   - ☐ Played it in VS 2022.
 - **I changed / decided:** the brick base wasn't needed; lighter plank rafts suit the clouds better.
-- **I learned:**
+- **I learned:** What I had built ultimately didnt help make the game feel cozier and decided to change it.
 
 ### 16. Character concepts and detailed clothes (17 Dec) — B
 
@@ -306,7 +306,7 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
   - Fixed during previews: the hood seam was hidden under the hood's drooping point (moved lower), the patch was too dark at night (warmed up), and the jar needed a brighter glow.
   - ☐ Played it in VS 2022.
 - **I changed / decided:** the original design was stronger than the three angular concepts, so I kept it and added detail to the clothes.
-- **I learned:**
+- **I learned:** Open source can proivde a code template for way different designs quickly that I can put into a new visual studio to check. Very helpful for getting me to narrow down what I wanted the main character to look like.
 
 ### 17. Truly random levels (17 Dec) — M
 
@@ -314,8 +314,8 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
 - **Cause I found:** with no `--seed`, every game started on seed 1 and each next level added 1.
 - **I built:** `nextLevelSeed` in `game/RunState` (random seed in 1..99999 that is never the current one, or current + 1 when `--seed` was given), a random first seed in `main.cpp`, `App::nextSeed` used for the next level and for a new run after game over, a unit test, and README notes. `--seed` and smoke tests keep counting up so they stay repeatable.
 - **Checked by:** me — 54 tests passing; three normal launches started on three different seeds, and `--seed 7` still started on seed 7. ☐ Played a few runs in VS 2022.
-- **I changed / decided:**
-- **I learned:**
+- **I changed / decided:** Nothing (in terms of Open Source)
+- **I learned:** The same levels kept going in the same order, they were procedurally generated, but not random.
 
 ### 18. Documentation brought up to date (17 Dec) — B
 
@@ -326,8 +326,8 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
   - nine screenshots retaken with the current build (title, story, instructions, light gathered, ignition, lighthouse relit, a tumble, high-score entry and the high-score table), matching the moments the old ones showed
   - this log's title and summary table brought up to date, with the real commit for each row
 - **Checked by:** OpenCode and me — every new screenshot looked at; the draw-call figures re-measured with the smoke test; the commit list taken from the repository's history. ☐ Read through the README on GitHub.
-- **I changed / decided:**
-- **I learned:**
+- **I changed / decided:** Open Source having a complete log of what we did helped to make the documentation more accurate along with showing the same tricks Claude knew with making bold text and tables.
+- **I learned:** Open Source keeping my full log of work. with how extensive my trial and error with open source was, it did forget sections we worked on early in development. The most part however it knew and it made it helpful in updating the Git.
 
 ### 19. Running on a Mac: the OpenGL 4.1 path (23 Dec) — M
 
@@ -341,8 +341,8 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
   - the title screen shows the OpenGL version in use; a macOS setting in `CMakeLists.txt`; README build steps for macOS and an updated limitation
 - **Checked by:** me — on a real OpenGL 4.1 core context (Mesa capped at 4.1 / GLSL 4.10) every shader compiled and the Debug build reported no OpenGL errors on levels 1, 2, 4 and 5, the title screen and a lighthouse ignition; the pictures matched the 4.5 version (the differences were no bigger than between two 4.5 runs, from clock-based animation); a full build with Clang had no warnings; 54 tests passing on GCC and Clang; the 4.5 path on Windows/Linux is unchanged.
   - Not checked yet: a real Mac. ☐ Built and played it on my Mac.
-- **I changed / decided:**
-- **I learned:**
+- **I changed / decided:** Because I was away from school and had no access to a windows device that was fast, I had to rebuild to game to run on both so I could keep working on it.
+- **I learned:** Nothing (in terms of Open Source)
 
 ### 20. Playtest round 2 fixes: music, sound effects and bounce pads (23 Dec) — M
 
@@ -356,8 +356,8 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
   - the round 2 results document, README sections and this entry
 - **Checked by:** me — the music's loudness, frequency balance and loop join measured (I couldn't listen to it); a rumble from the plucked bass found in the spectrogram and filtered out; the bounce pad model cut from 37,000 to 5,500 triangles after the first version came out too heavy; a 24-second clip recorded with the sound mixed in at the frames the game played each effect; 55 tests passing on GCC and Clang; Debug builds with no OpenGL errors on 4.5 and 4.1; CMake's irrKlang search tested with and without a stand-in SDK, and the irrKlang code compile-checked against a stand-in header (the real SDK wasn't available to test with).
   - ☐ Listened to the music and effects; ☐ built with the irrKlang SDK on Windows and heard it in the game.
-- **I changed / decided:**
-- **I learned:**
+- **I changed / decided:** Nothing (In terms of Open Source)
+- **I learned:** Having a playtester who doesnt play any kind of games is perfect for showing me how understandable I made the game, and also what I needed to change to be as approachable as possile.
 
 ### 21. Mac sound for testing (23 Dec) — M
 
@@ -369,11 +369,7 @@ Each entry has the same fields and is marked **M**, **O** or **B** as in the sum
   - `gen_audio.py` also writes `music.m4a` (macOS can't play OGG), and is now fully repeatable: the bell tones were seeded from the clock, so two runs gave slightly different files
 - **Checked by:** me — the Mac file checked with Clang in ARC mode against stand-in Apple headers (I can't build for macOS here); both audio branches compiled; Windows/Linux-style builds unchanged with GCC and Clang, 55 tests passing; two generator runs gave identical files.
   - ☐ Heard the music and effects in the game on my Mac.
-- **I changed / decided:**
-- **I learned:**
+- **I changed / decided:** Nothing (In terms of Open Source)
+- **I learned:** Building audio on mac. I had prior experiece on the basics and having a background in music, I was able to spend a day building a looping melody that fit little lanterns asthetic.
 
 ---
-
-## Lecture notes (study aid, not submitted code)
-
-OpenCode summarised the Week 6 (Intro to OpenGL), Week 8 (Camera and Movement) and Week 9 (PCG and Models) slides into revision notes. It also mapped each lecture topic to where it appears in this project.
