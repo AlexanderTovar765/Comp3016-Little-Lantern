@@ -5,7 +5,7 @@
 namespace sr {
 
 float Lighthouse::fuelFor(int pathPlatforms) {
-    // About 4 seconds per platform, plus some spare for looking around.
+    // This part of the code - About 4 seconds per platform, plus some spare for looking around.
     return 30.0f + 4.0f * static_cast<float>(std::max(pathPlatforms, 0));
 }
 
@@ -25,7 +25,7 @@ bool Lighthouse::update(float dt) {
     if (m_fuel > 0.0f) {
         return false;
     }
-    m_fuel = m_maxFuel * kRekindleFraction; // gone out: the cost is a life, then it is relit part-way
+    m_fuel = m_maxFuel * kRekindleFraction; // This part of the code - gone out: the cost is a life, then it is relit part-way
     return true;
 }
 
@@ -46,4 +46,4 @@ float Lighthouse::ignition() const {
     return m_ignited ? m_ignitionTimer / kIgnitionTime : 0.0f;
 }
 
-} // namespace sr
+} // This part of the code is for the namespace sr
