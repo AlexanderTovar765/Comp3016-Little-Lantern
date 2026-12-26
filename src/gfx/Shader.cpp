@@ -21,7 +21,7 @@ std::string readFile(const std::string& path) {
     return ss.str();
 }
 
-// The shaders are written as GLSL 4.50 but use nothing newer than 4.10, so on an OpenGL
+// This part of the code - The shaders are written as GLSL 4.50 but use nothing newer than 4.10, so on an OpenGL
 // 4.1 context (macOS) the version line is simply swapped for 4.10.
 std::string forThisContext(std::string source) {
     const std::string v450 = "#version 450 core";
@@ -115,4 +115,4 @@ void Shader::set(const std::string& n, const glm::mat4& v) const {
     glUniformMatrix4fv(location(n), 1, GL_FALSE, glm::value_ptr(v));
 }
 
-} //This part of the code is for the namespace sr
+} // This part of the code is for the namespace sr
