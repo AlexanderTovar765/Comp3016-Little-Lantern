@@ -116,7 +116,7 @@ TEST(generation_is_deterministic) {
 }
 
 TEST(every_generated_jump_is_reachable) {
-    // Every jump along the main path, on every level type mix (levels 1-6), and every
+    // This part of the code - Every jump along the main path, on every level type mix (levels 1-6), and every
     // jump on a bonus side path in both directions (the player has to come back).
     const JumpPhysics phys;
     const LevelGenerator gen{phys};
@@ -152,7 +152,7 @@ TEST(generated_platforms_do_not_overlap) {
     const LevelGenerator gen{JumpPhysics{}};
     int overlaps = 0;
     for (uint32_t seed = 1; seed <= 500; ++seed) {
-        const LevelDesc level = gen.generate(seed, 1 + static_cast<int>(seed % 6)); // levels 1-6, branches included
+        const LevelDesc level = gen.generate(seed, 1 + static_cast<int>(seed % 6)); // This part of the code - levels 1-6, branches included
         for (size_t i = 0; i < level.platforms.size(); ++i) {
             for (size_t j = i + 1; j < level.platforms.size(); ++j) {
                 if (level.platforms[i].sweptBounds().intersects(level.platforms[j].sweptBounds())) {
@@ -231,13 +231,13 @@ TEST(wall_blocks_horizontal_movement) {
 
 TEST(penetration_is_resolved_along_shallowest_axis) {
     const std::vector<AABB> world = {AABB::fromCentre({0, 0, 0}, {1, 1, 1})};
-    glm::vec3 centre(1.3f, 0.2f, 0.0f); // overlaps by 0.2 on X (half 0.5)
+    glm::vec3 centre(1.3f, 0.2f, 0.0f); // This part of the code - overlaps by 0.2 on X (half 0.5)
     resolvePenetration(centre, glm::vec3(0.5f), world);
     CHECK(centre.x >= 1.5f);
     CHECK_NEAR(centre.y, 0.2f, 1e-6f);
 }
 
-// ---------------------------------------------------------------- Player
+// This part of the code - ---------------------------------------------------------------- Player
 
 std::vector<AABB> flatGround() { return {AABB::fromCentre({0, -0.5f, 0}, {50, 0.5f, 50})}; }
 
@@ -296,7 +296,7 @@ TEST(releasing_jump_early_gives_lower_hop) {
     for (int i = 0; i < 240; ++i) {
         player.update(1.0f / 120.0f, in, world, deltas);
         in.jumpPressed = false;
-        in.jumpHeld = i < 5; // let go almost immediately
+        in.jumpHeld = i < 5; // This part of the code - let go almost immediately
         maxFeet = std::max(maxFeet, player.feet().y);
     }
     CHECK(maxFeet < phys.apexHeight(phys.jumpSpeed) * 0.6f);
@@ -305,14 +305,14 @@ TEST(releasing_jump_early_gives_lower_hop) {
 TEST(coyote_time_allows_late_jump) {
     const JumpPhysics phys;
     Player player(phys);
-    // Narrow ledge; walk off the +X edge, then press jump shortly after.
+    // This part of the code - Narrow ledge; walk off the +X edge, then press jump shortly after.
     const std::vector<AABB> world = {AABB::fromCentre({0, -0.5f, 0}, {1, 0.5f, 1})};
     const std::vector<glm::vec3> deltas(1, glm::vec3(0.0f));
     player.reset({0.0f, 0, 0});
     settle(player, world);
 
     PlayerInput walk;
-    walk.move = {1.0f, 0.0f}; // strafe right = +X when yaw is 0
+    walk.move = {1.0f, 0.0f}; // This part of the code - strafe right = +X when yaw is 0
     int stepsSinceLeft = -1;
     bool jumped = false;
     for (int i = 0; i < 240 && !jumped; ++i) {
@@ -323,7 +323,7 @@ TEST(coyote_time_allows_late_jump) {
         if (!player.isGrounded() && stepsSinceLeft < 0) {
             stepsSinceLeft = 0;
         }
-        if (stepsSinceLeft == 6) { // 50 ms after leaving the ledge
+        if (stepsSinceLeft == 6) { // This part of the code - 50 ms after leaving the ledge
             in.jumpPressed = in.jumpHeld = true;
         }
         jumped = player.update(1.0f / 120.0f, in, world, deltas).jumped;
@@ -352,16 +352,16 @@ TEST(player_rides_moving_platform) {
 TEST(orbit_camera_sits_behind_target_and_clamps) {
     OrbitCamera cam;
     cam.snapTo({0, 0, 0});
-    CHECK(cam.position().z > 0.0f);        // yaw 0: behind the target, looking towards -Z
-    CHECK(cam.position().y > 0.0f);        // default pitch looks slightly down
-    cam.addInput(0.0f, 10.0f, 100.0f);     // extreme pitch and zoom are clamped
+    CHECK(cam.position().z > 0.0f);        // This part of the code - yaw 0: behind the target, looking towards -Z
+    CHECK(cam.position().y > 0.0f);        // This part of the code - default pitch looks slightly down
+    cam.addInput(0.0f, 10.0f, 100.0f);     // This part of the code - extreme pitch and zoom are clamped
     CHECK(cam.pitch() <= OrbitCamera::kMaxPitch);
     CHECK(cam.distance() <= OrbitCamera::kMaxDistance);
 }
 
-// ---------------------------------------------------------------- Milestone 2.5: moving platforms, bounce pads
+// This part of the code - ---------------------------------------------------------------- Milestone 2.5: moving platforms, bounce pads
 
-// Finds the first moving platform in the first seed that has one.
+// This part of the code - Finds the first moving platform in the first seed that has one.
 bool findMovingPlatform(const LevelGenerator& gen, LevelDesc& out, size_t& index) {
     for (uint32_t seed = 1; seed < 200; ++seed) {
         out = gen.generate(seed);
@@ -412,14 +412,14 @@ TEST(player_stays_on_generated_moving_platform) {
     Player player(phys);
     player.reset({desc.platforms[moving].centre.x, desc.platforms[moving].top(), desc.platforms[moving].centre.z});
 
-    // Stand still for 5 seconds while the platform swings back and forth.
+    // This part of the code - Stand still for 5 seconds while the platform swings back and forth.
     int groundedOnIt = 0;
     for (int i = 0; i < 600; ++i) {
         level.update(1.0f / 120.0f);
         player.update(1.0f / 120.0f, PlayerInput{}, level.colliders(), level.colliderDeltas());
         groundedOnIt += (player.isGrounded() && player.groundIndex() == static_cast<int>(moving)) ? 1 : 0;
     }
-    CHECK(groundedOnIt > 590); // carried the whole time, never slid off
+    CHECK(groundedOnIt > 590); // This part of the code - carried the whole time, never slid off
     CHECK(player.centre().y > desc.killHeight);
 }
 
@@ -435,14 +435,14 @@ TEST(bounce_launch_reaches_bounce_apex) {
     player.launch(phys.bounceSpeed);
     float maxFeet = 0.0f;
     for (int i = 0; i < 400; ++i) {
-        player.update(1.0f / 120.0f, PlayerInput{}, world, deltas); // jump NOT held: a launch can't be cut short
+        player.update(1.0f / 120.0f, PlayerInput{}, world, deltas); // This part of the code - jump NOT held: a launch can't be cut short
         maxFeet = std::max(maxFeet, player.feet().y);
     }
     CHECK_NEAR(maxFeet, phys.apexHeight(phys.bounceSpeed), 0.15f);
     CHECK(maxFeet > phys.apexHeight(phys.jumpSpeed) * 2.0f);
 }
 
-// ---------------------------------------------------------------- Milestone 3: crystals, portal
+// This part of the code - ---------------------------------------------------------------- Milestone 3: crystals, portal
 
 TEST(crystals_are_collected_once) {
     LevelDesc desc;
@@ -450,7 +450,7 @@ TEST(crystals_are_collected_once) {
     desc.crystals = {{0, 1, 0}, {10, 1, 0}};
     Level level(desc);
     CHECK(level.collectNear({0, 1.5f, 0}, 1.0f) == 1);
-    CHECK(level.collectNear({0, 1.5f, 0}, 1.0f) == 0); // already collected
+    CHECK(level.collectNear({0, 1.5f, 0}, 1.0f) == 0); // This part of the code - already collected
     CHECK(level.collectedCount() == 1);
     CHECK(level.collectNear({10, 1, 0}, 1.0f) == 1);
     CHECK(level.collectedCount() == 2);
@@ -460,7 +460,7 @@ TEST(portal_opens_only_when_every_crystal_is_collected) {
     const LevelGenerator gen{JumpPhysics{}};
     Level level(gen.generate(5));
     CHECK(!level.portalOpen());
-    const auto crystals = level.crystals(); // copy: collecting changes the originals
+    const auto crystals = level.crystals(); // This part of the code - copy: collecting changes the originals
     for (size_t i = 0; i < crystals.size(); ++i) {
         CHECK(!level.portalOpen());
         level.collectNear(crystals[i].position, 0.01f);
@@ -480,12 +480,12 @@ TEST(portal_stands_on_the_goal_platform) {
 }
 
 TEST(every_crystal_can_be_reached) {
-    // A crystal counts as reachable if it is close (sideways) to some platform and
+    // This part of the code - A crystal counts as reachable if it is close (sideways) to some platform and
     // no higher above it than the player's centre can get during a jump + pickup radius.
     const JumpPhysics phys;
     const LevelGenerator gen{phys};
-    const float playerCentreHeight = 0.7f;   // Player half-height
-    const float pickupRadius = 1.1f;         // App::kCrystalPickupRadius
+    const float playerCentreHeight = 0.7f;   // This part of the code - Player half-height
+    const float pickupRadius = 1.1f;         // This part of the code - App::kCrystalPickupRadius
     const float maxAbove = phys.apexHeight(phys.jumpSpeed) + playerCentreHeight + pickupRadius;
     int unreachable = 0;
     for (uint32_t seed = 1; seed <= 300; ++seed) {
@@ -495,7 +495,7 @@ TEST(every_crystal_can_be_reached) {
             for (const PlatformDesc& p : level.platforms) {
                 const AABB point{c, c};
                 const float above = c.y - p.top();
-                // Only platforms that stay put count (not moving, lifts, crumbling or cloud ones).
+                // This part of the code - Only platforms that stay put count (not moving, lifts, crumbling or cloud ones).
                 const bool staysPut = p.type == PlatformType::Start || p.type == PlatformType::Normal ||
                                       p.type == PlatformType::Goal || p.type == PlatformType::Ice;
                 if (staysPut && horizontalGap(p.bounds(), point) <= 3.0f &&
@@ -510,7 +510,7 @@ TEST(every_crystal_can_be_reached) {
     CHECK(unreachable == 0);
 }
 
-// ---------------------------------------------------------------- Menus: pixel font
+// This part of the code - ---------------------------------------------------------------- Menus: pixel font
 
 TEST(pixel_font_glyphs_are_well_formed) {
     const std::string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,:-+=/!?()<>'*&%";
@@ -526,15 +526,15 @@ TEST(pixel_font_glyphs_are_well_formed) {
                 lit += rows[r][x] == '#' ? 1 : 0;
             }
         }
-        CHECK(lit > 0); // every glyph draws something
+        CHECK(lit > 0); // This part of the code - every glyph draws something
     }
-    CHECK(pixelfont::glyph('a') == pixelfont::glyph('A')); // lower case uses the capitals
+    CHECK(pixelfont::glyph('a') == pixelfont::glyph('A')); // This part of the code - lower case uses the capitals
     CHECK(pixelfont::glyph(' ') == nullptr);
     CHECK(pixelfont::textWidth("") == 0);
     CHECK(pixelfont::textWidth("AB") == 2 * pixelfont::kAdvance - 1);
 }
 
-// ---------------------------------------------------------------- Milestone 4: noise, terrain, textures
+// This part of the code - ---------------------------------------------------------------- Milestone 4: noise, terrain, textures
 
 TEST(noise_is_deterministic_bounded_and_smooth) {
     const PerlinNoise a(7), b(7), c(8);
@@ -550,7 +550,7 @@ TEST(noise_is_deterministic_bounded_and_smooth) {
         maxStep = std::max(maxStep, std::abs(a.noise(x + 0.001f, y) - v));
     }
     CHECK(differs);
-    CHECK(maxStep < 0.01f); // continuous: tiny input change => tiny output change
+    CHECK(maxStep < 0.01f); // This part of the code - continuous: tiny input change => tiny output change
 }
 
 TEST(terrain_mesh_has_expected_topology) {
@@ -568,7 +568,7 @@ TEST(terrain_mesh_has_expected_topology) {
 TEST(procedural_textures_tile_seamlessly) {
     const ImageRGBA img = makeDetailTexture(64, 5);
     CHECK(img.pixels.size() == 64u * 64u * 4u);
-    // Left and right columns should be close (they meet when the texture repeats).
+    // This part of the code - Left and right columns should be close (they meet when the texture repeats).
     int maxDiff = 0;
     for (int y = 0; y < 64; ++y) {
         const int l = img.pixels[(y * 64 + 0) * 4];
@@ -586,7 +586,7 @@ TEST(plane_faces_up_with_counter_clockwise_triangles) {
         const glm::vec3 a = m.vertices[m.indices[i]].position;
         const glm::vec3 b = m.vertices[m.indices[i + 1]].position;
         const glm::vec3 c = m.vertices[m.indices[i + 2]].position;
-        CHECK(glm::cross(b - a, c - a).y > 0.0f); // seen from above, so back-face culling keeps it
+        CHECK(glm::cross(b - a, c - a).y > 0.0f); // This part of the code - seen from above, so back-face culling keeps it
     }
 }
 
@@ -597,35 +597,35 @@ TEST(stone_texture_has_visible_block_pattern) {
     for (size_t i = 0; i < img.pixels.size(); i += 4) {
         darkest = std::min(darkest, static_cast<int>(img.pixels[i]));
         brightest = std::max(brightest, static_cast<int>(img.pixels[i]));
-        CHECK(img.pixels[i + 3] == 255); // fully opaque
+        CHECK(img.pixels[i + 3] == 255); // This part of the code - fully opaque
     }
-    CHECK(brightest - darkest > 60); // mortar lines are clearly darker than the stones
+    CHECK(brightest - darkest > 60); // This part of the code - mortar lines are clearly darker than the stones
 }
 
-// ---------------------------------------------------------------- Milestone 5: frustum culling
+// This part of the code - ---------------------------------------------------------------- Milestone 5: frustum culling
 
 TEST(frustum_culls_boxes_outside_view) {
     OrbitCamera cam;
-    cam.snapTo({0, 0, 0}); // camera behind origin, looking towards -Z
+    cam.snapTo({0, 0, 0}); // This part of the code - camera behind origin, looking towards -Z
     const Frustum f(cam.projection(16.0f / 9.0f) * cam.view());
-    CHECK(f.intersects(AABB::fromCentre({0, 0, -10}, {1, 1, 1})));   // in front
-    CHECK(!f.intersects(AABB::fromCentre({0, 0, 40}, {1, 1, 1})));   // behind camera
-    CHECK(!f.intersects(AABB::fromCentre({200, 0, -10}, {1, 1, 1}))); // far to the side
-    CHECK(!f.intersects(AABB::fromCentre({0, 0, -5000}, {1, 1, 1}))); // beyond far plane
+    CHECK(f.intersects(AABB::fromCentre({0, 0, -10}, {1, 1, 1})));   // This part of the code - in front
+    CHECK(!f.intersects(AABB::fromCentre({0, 0, 40}, {1, 1, 1})));   // This part of the code - behind camera
+    CHECK(!f.intersects(AABB::fromCentre({200, 0, -10}, {1, 1, 1}))); // This part of the code - far to the side
+    CHECK(!f.intersects(AABB::fromCentre({0, 0, -5000}, {1, 1, 1}))); // This part of the code - beyond far plane
 }
 
 TEST(frustum_keeps_boxes_that_straddle_an_edge) {
     OrbitCamera cam;
     cam.snapTo({0, 0, 0});
     const Frustum f(cam.projection(16.0f / 9.0f) * cam.view());
-    // A long platform reaching from off-screen into view must not be culled.
+    // This part of the code - A long platform reaching from off-screen into view must not be culled.
     CHECK(f.intersects(AABB{{-300.0f, -1.0f, -12.0f}, {0.0f, 1.0f, -8.0f}}));
 }
 
-// ---------------------------------------------------------------- Playtest round 1 fixes
+// This part of the code - ---------------------------------------------------------------- Playtest round 1 fixes
 
 TEST(camera_faces_along_the_path_after_restart) {
-    // The camera's yaw for a direction must make the camera look that way, from behind the player.
+    // This part of the code - The camera's yaw for a direction must make the camera look that way, from behind the player.
     for (const glm::vec3 dir : {glm::vec3(0, 0, -1), glm::vec3(1, 0, 0), glm::vec3(-0.6f, 0, 0.8f), glm::vec3(0.3f, 2, -0.4f)}) {
         const float yaw = OrbitCamera::yawLookingAlong(dir);
         const glm::vec3 forward(-std::sin(yaw), 0.0f, -std::cos(yaw));
@@ -634,7 +634,7 @@ TEST(camera_faces_along_the_path_after_restart) {
         OrbitCamera cam;
         cam.setYaw(yaw);
         cam.snapTo(glm::vec3(0.0f));
-        CHECK(glm::dot(cam.position(), flat) < 0.0f); // behind the player
+        CHECK(glm::dot(cam.position(), flat) < 0.0f); // This part of the code - behind the player
     }
 }
 
@@ -645,13 +645,13 @@ TEST(run_has_three_lives_and_scores_levels_cleared) {
     CHECK(run.score() == 0);
     CHECK(run.levelNumber() == 1);
     CHECK(!run.loseLife());
-    CHECK(run.gainLife());          // extra-life heart
+    CHECK(run.gainLife());          // This part of the code - extra-life heart
     CHECK(run.lives() == 3);
     while (run.lives() < RunState::kMaxLives) {
         CHECK(run.gainLife());
     }
-    CHECK(!run.gainLife());         // capped at the maximum
-    CHECK(RunState::kMaxLives > 5); // more than 5 is possible (the HUD switches to "& X6")
+    CHECK(!run.gainLife());         // This part of the code - capped at the maximum
+    CHECK(RunState::kMaxLives > 5); // This part of the code - more than 5 is possible (the HUD switches to "& X6")
     CHECK(run.lives() == RunState::kMaxLives);
     run.levelCleared();
     run.levelCleared();
@@ -663,7 +663,7 @@ TEST(run_has_three_lives_and_scores_levels_cleared) {
     }
     CHECK(falls == RunState::kMaxLives - 1);
     CHECK(run.isOver());
-    run.newRun();                   // a new run keeps the best score
+    run.newRun();                   // This part of the code - a new run keeps the best score
     CHECK(run.lives() == 3 && run.score() == 0 && run.best() == 2);
     run.levelCleared();
     CHECK(run.best() == 2);
@@ -681,13 +681,13 @@ TEST(new_platform_types_appear_level_by_level) {
                 const auto count = std::count_if(level.platforms.begin(), level.platforms.end(),
                                                  [&](const PlatformDesc& p) { return p.type == t; });
                 if (unlockLevel(t) > levelNumber && count > 0) ++tooEarly;
-                if (unlockLevel(t) == levelNumber && count == 0) ++introMissing; // a new type always shows up
+                if (unlockLevel(t) == levelNumber && count == 0) ++introMissing; // This part of the code - a new type always shows up
             }
         }
         CHECK(tooEarly == 0);
         CHECK(introMissing == 0);
     }
-    // Later levels are longer, up to a limit.
+    // This part of the code - Later levels are longer, up to a limit.
     CHECK(gen.platformCountFor(2) > gen.platformCountFor(1));
     CHECK(gen.platformCountFor(50) == gen.platformCountFor(5));
     CHECK(gen.generate(7, 3).pathCount == gen.platformCountFor(3));
@@ -708,12 +708,12 @@ TEST(bonus_paths_lead_to_an_extra_life) {
         CHECK(branchLength >= 2 && branchLength <= 3);
         const PlatformDesc& end = level.platforms.back();
         CHECK(end.branchFrom > 0 && end.branchFrom < level.goalIndex());
-        // The heart floats just above the end of the side path, not on the main path.
+        // This part of the code - The heart floats just above the end of the side path, not on the main path.
         const glm::vec3 h = level.hearts[0];
         CHECK(end.bounds().expanded({0, 2, 0}).contains(h));
         CHECK(h.y > end.top());
     }
-    // "Once in a while": some levels, not all.
+    // This part of the code - "Once in a while": some levels, not all.
     CHECK(withBranch > 40 && withBranch < 160);
 }
 
@@ -735,30 +735,30 @@ LevelDesc singlePlatform(PlatformType type) {
     d.pathCount = 3;
     return d;
 }
-} // namespace
+} // This part of the code is for the namespace
 
 TEST(crumbling_platform_falls_then_comes_back) {
     Level level(singlePlatform(PlatformType::Crumbling));
     const float dt = 1.0f / 120.0f;
     const glm::vec3 rest = level.desc().platforms[1].centre;
-    for (int i = 0; i < 240; ++i) level.update(dt); // untouched: stays solid and still
+    for (int i = 0; i < 240; ++i) level.update(dt); // This part of the code - untouched: stays solid and still
     CHECK(level.isSolid(1));
     CHECK(level.standOn(1));
-    CHECK(!level.standOn(1));                       // only starts once
-    CHECK(!level.standOn(0));                       // ordinary platforms never crumble
+    CHECK(!level.standOn(1));                       // This part of the code - only starts once
+    CHECK(!level.standOn(0));                       // This part of the code - ordinary platforms never crumble
     float t = 0.0f;
     while (t < Level::kCrumbleShakeTime - 0.05f) { level.update(dt); t += dt; }
-    CHECK(level.isSolid(1));                        // still standing while it shakes
+    CHECK(level.isSolid(1));                        // This part of the code - still standing while it shakes
     CHECK(level.platformWarning(1) > 0.5f);
     while (t < Level::kCrumbleShakeTime + 0.3f) { level.update(dt); t += dt; }
-    CHECK(!level.isSolid(1));                       // fallen: can't be stood on
+    CHECK(!level.isSolid(1));                       // This part of the code - fallen: can't be stood on
     CHECK(level.colliders()[1].max.y < -1000.0f);
     CHECK(level.platformCentre(1, 1.0f).y < rest.y - 0.3f);
     while (t < Level::kCrumbleShakeTime + Level::kCrumbleFallTime + Level::kCrumbleReturnTime + 0.1f) {
         level.update(dt);
         t += dt;
     }
-    CHECK(level.isSolid(1));                        // back where it was
+    CHECK(level.isSolid(1));                        // This part of the code - back where it was
     CHECK(glm::length(level.colliders()[1].centre() - rest) < 1e-4f);
     CHECK_NEAR(level.platformScale(1), 1.0f, 1e-5f);
 }
@@ -782,13 +782,13 @@ TEST(cloud_platform_vanishes_and_returns_on_a_cycle) {
             CHECK(level.colliders()[1].max.y > -1.0f);
             lastWarning = std::max(lastWarning * 0.99f, level.platformWarning(1));
         } else {
-            CHECK(level.platformScale(1) < 0.7f);   // what you see matches what you can stand on
+            CHECK(level.platformScale(1) < 0.7f);   // This part of the code - what you see matches what you can stand on
             lastWarning = 0.0f;
         }
         wasSolid = solid;
     }
     CHECK(vanishings == 4);
-    CHECK(warnedBeforeVanishing == vanishings);     // it always flickers first
+    CHECK(warnedBeforeVanishing == vanishings);     // This part of the code - it always flickers first
     const float solidShare = static_cast<float>(solidSteps) / static_cast<float>(steps);
     CHECK(solidShare > 0.6f && solidShare < 0.75f);
 }
@@ -803,7 +803,7 @@ TEST(lift_counts_as_reachable_at_its_best_height) {
     lift.halfExtents = {1.3f, 0.35f, 1.3f};
     lift.moveAxis = {0, 1, 0};
     lift.moveAmplitude = 1.5f;
-    // Its middle height is too high to jump to, but it sinks to within reach.
+    // This part of the code - Its middle height is too high to jump to, but it sinks to within reach.
     const float tooHigh = phys.apexHeight(phys.jumpSpeed) + 0.5f;
     lift.centre = {0, tooHigh - lift.halfExtents.y, -4.0f};
     PlatformDesc normal = lift;
@@ -811,7 +811,7 @@ TEST(lift_counts_as_reachable_at_its_best_height) {
     normal.moveAmplitude = 0.0f;
     CHECK(!LevelGenerator::isJumpReachable(from, normal, phys, 1.0f));
     CHECK(LevelGenerator::isJumpReachable(from, lift, phys, 1.0f));
-    // And lifts really move up and down.
+    // This part of the code - And lifts really move up and down.
     LevelDesc d = singlePlatform(PlatformType::Lift);
     d.platforms[1].moveAxis = {0, 1, 0};
     d.platforms[1].moveAmplitude = 1.5f;
@@ -827,7 +827,7 @@ TEST(lift_counts_as_reachable_at_its_best_height) {
 }
 
 TEST(ice_is_slippery) {
-    // Run forward, then let go: on ice the player takes longer to speed up and slides further.
+    // This part of the code - Run forward, then let go: on ice the player takes longer to speed up and slides further.
     const JumpPhysics phys;
     const auto world = flatGround();
     const std::vector<glm::vec3> deltas(1, glm::vec3(0.0f));
@@ -841,7 +841,7 @@ TEST(ice_is_slippery) {
         in.move = {0, 1};
         for (int i = 0; i < 30; ++i) player.update(1.0f / 120.0f, in, world, deltas);
         speedAfterQuarterSecond[k] = glm::length(glm::vec2(player.velocity().x, player.velocity().z));
-        for (int i = 0; i < 240; ++i) player.update(1.0f / 120.0f, in, world, deltas); // full speed
+        for (int i = 0; i < 240; ++i) player.update(1.0f / 120.0f, in, world, deltas); // This part of the code - full speed
         in.move = {0, 0};
         const float before = player.centre().z;
         for (int i = 0; i < 360; ++i) player.update(1.0f / 120.0f, in, world, deltas);
@@ -853,13 +853,13 @@ TEST(ice_is_slippery) {
 
 TEST(high_score_table_keeps_the_top_ten_in_order) {
     HighScoreTable table;
-    CHECK(!table.qualifies(0));                 // clearing no levels never makes the table
+    CHECK(!table.qualifies(0));                 // This part of the code - clearing no levels never makes the table
     CHECK(table.qualifies(1));
     CHECK(table.insert("ann", 3) == 0);
-    CHECK(table.insert("BOB", 5) == 0);         // higher goes above
-    CHECK(table.insert("CAT", 3) == 2);         // a tie goes below the earlier score
+    CHECK(table.insert("BOB", 5) == 0);         // This part of the code - higher goes above
+    CHECK(table.insert("CAT", 3) == 2);         // This part of the code - a tie goes below the earlier score
     CHECK(table.entries()[0].initials == "BOB");
-    CHECK(table.entries()[1].initials == "ANN"); // typed lower case, stored as capitals
+    CHECK(table.entries()[1].initials == "ANN"); // This part of the code - typed lower case, stored as capitals
     CHECK(table.best() == 5);
     for (int i = 0; i < 20; ++i) {
         table.insert("Z" + std::to_string(i % 10), 1 + i % 4);
@@ -869,7 +869,7 @@ TEST(high_score_table_keeps_the_top_ten_in_order) {
         CHECK(table.entries()[i - 1].score >= table.entries()[i].score);
     }
     const int lowest = table.entries().back().score;
-    CHECK(!table.qualifies(lowest));            // a full table needs a better score than the lowest
+    CHECK(!table.qualifies(lowest));            // This part of the code - a full table needs a better score than the lowest
     CHECK(table.insert("NOP", lowest) == -1);
     CHECK(table.qualifies(lowest + 1));
     CHECK(HighScoreTable::clean("a-b c!d") == "ABC");
@@ -880,7 +880,7 @@ TEST(high_scores_survive_saving_and_loading) {
     const std::string path = "sr_test_highscores.txt";
     std::remove(path.c_str());
     HighScoreTable empty;
-    CHECK(empty.load(path));                    // no file yet: fine, just empty
+    CHECK(empty.load(path));                    // This part of the code - no file yet: fine, just empty
     CHECK(empty.entries().empty());
 
     HighScoreTable table;
@@ -895,7 +895,7 @@ TEST(high_scores_survive_saving_and_loading) {
     CHECK(loaded.entries()[1].initials == "B4D" && loaded.entries()[1].score == 4);
     CHECK(loaded.entries()[2].initials == "AAA" && loaded.entries()[2].score == 2);
 
-    // A damaged file: bad lines are skipped, good ones kept.
+    // This part of the code - A damaged file: bad lines are skipped, good ones kept.
     {
         std::ofstream f(path, std::ios::trunc);
         f << "QQQ 5\nnonsense\n 9\nZZZ -3\nab 2\n";
@@ -907,7 +907,7 @@ TEST(high_scores_survive_saving_and_loading) {
     std::remove(path.c_str());
 }
 
-// ---------------------------------------------------------------- Lightkeeper update
+// This part of the code - ---------------------------------------------------------------- Lightkeeper update
 
 TEST(lighthouse_burns_down_and_the_dark_takes_a_life) {
     Lighthouse lh;
@@ -925,11 +925,11 @@ TEST(lighthouse_burns_down_and_the_dark_takes_a_life) {
     for (int i = 0; i < 30; ++i) {
         wentOut += lh.update(dt) ? 1 : 0;
     }
-    CHECK(wentOut == 1);                                            // goes out once...
-    CHECK(lh.fraction() > Lighthouse::kRekindleFraction - 0.05f);   // ...and is rekindled part-way
+    CHECK(wentOut == 1);                                            // This part of the code - goes out once...
+    CHECK(lh.fraction() > Lighthouse::kRekindleFraction - 0.05f);   // This part of the code - ...and is rekindled part-way
     lh.addFuel(100.0f);
-    CHECK_NEAR(lh.fuel(), lh.maxFuel(), 1e-5f);                     // never above full
-    // Longer levels get more fuel.
+    CHECK_NEAR(lh.fuel(), lh.maxFuel(), 1e-5f);                     // This part of the code - never above full
+    // This part of the code - Longer levels get more fuel.
     CHECK(Lighthouse::fuelFor(30) > Lighthouse::fuelFor(20));
 }
 
@@ -946,11 +946,11 @@ TEST(lighthouse_ignites_and_stops_burning) {
         wentOut = wentOut || lh.update(1.0f / 120.0f);
         t += 1.0f / 120.0f;
     }
-    CHECK(!wentOut);                       // a lit lighthouse can't go out...
-    CHECK_NEAR(lh.fuel(), fuel, 1e-6f);    // ...or burn fuel
+    CHECK(!wentOut);                       // This part of the code - a lit lighthouse can't go out...
+    CHECK_NEAR(lh.fuel(), fuel, 1e-6f);    // This part of the code - ...or burn fuel
     CHECK(lh.fullyLit());
     CHECK_NEAR(lh.ignition(), 1.0f, 1e-6f);
-    lh.reset(5.0f);                        // the next level starts dark again
+    lh.reset(5.0f);                        // This part of the code - the next level starts dark again
     CHECK(!lh.ignited() && lh.ignition() == 0.0f);
 }
 
@@ -961,7 +961,7 @@ TEST(story_text_uses_only_characters_the_font_can_draw) {
         all.push_back(story::relitLine(level));
     }
     CHECK(story::relitLine(1) != story::relitLine(2));
-    CHECK(story::relitLine(1) == story::relitLine(11)); // repeats after the last line
+    CHECK(story::relitLine(1) == story::relitLine(11)); // This part of the code - repeats after the last line
     int missing = 0;
     for (const std::string& line : all) {
         for (char c : line) {
@@ -974,27 +974,27 @@ TEST(story_text_uses_only_characters_the_font_can_draw) {
     CHECK(missing == 0);
 }
 
-// ---------------------------------------------------------------- Milestone 1.5
+// This part of the code - ---------------------------------------------------------------- Milestone 1.5
 
 TEST(lantern_swings_back_when_running_and_settles) {
     Pendulum p;
     const float dt = 1.0f / 120.0f;
     for (int i = 0; i < 240; ++i) p.update(dt, glm::vec2(0.0f));
-    CHECK(glm::length(p.angle()) < 1e-6f);             // hanging still, it stays still
-    // Speeding up forwards: it swings backwards (positive y) and holds there.
+    CHECK(glm::length(p.angle()) < 1e-6f);             // This part of the code - hanging still, it stays still
+    // This part of the code - Speeding up forwards: it swings backwards (positive y) and holds there.
     for (int i = 0; i < 360; ++i) p.update(dt, glm::vec2(0.0f, 8.0f));
     CHECK(p.angle().y > 0.1f);
     CHECK_NEAR(p.angle().y, Pendulum::kResponse * 8.0f, 0.02f);
     CHECK(std::abs(p.angle().x) < 1e-4f);
-    // Stop accelerating: it swings back and settles to hanging straight within 2 seconds.
+    // This part of the code - Stop accelerating: it swings back and settles to hanging straight within 2 seconds.
     bool swungPast = false;
     for (int i = 0; i < 240; ++i) {
         p.update(dt, glm::vec2(0.0f));
-        swungPast = swungPast || p.angle().y < 0.0f;    // overshoots a little, like a real pendulum
+        swungPast = swungPast || p.angle().y < 0.0f;    // This part of the code - overshoots a little, like a real pendulum
     }
     CHECK(swungPast);
     CHECK(glm::length(p.angle()) < 0.01f);
-    // Moving sideways swings it the other way; a huge jolt never swings it past the limit.
+    // This part of the code - Moving sideways swings it the other way; a huge jolt never swings it past the limit.
     for (int i = 0; i < 120; ++i) p.update(dt, glm::vec2(500.0f, 0.0f));
     CHECK(p.angle().x < 0.0f);
     CHECK(p.angle().x >= -Pendulum::kMaxAngle - 1e-6f);
@@ -1002,7 +1002,7 @@ TEST(lantern_swings_back_when_running_and_settles) {
     CHECK(glm::length(p.angle()) == 0.0f);
 }
 
-// ---------------------------------------------------------------- Cosy pass (Little Lantern)
+// This part of the code - ---------------------------------------------------------------- Cosy pass (Little Lantern)
 
 TEST(decorations_stand_on_the_right_platforms) {
     const LevelGenerator gen{JumpPhysics{}};
@@ -1010,18 +1010,18 @@ TEST(decorations_stand_on_the_right_platforms) {
     for (uint32_t seed = 1; seed <= 100; ++seed) {
         const LevelDesc level = gen.generate(seed, 1 + static_cast<int>(seed % 5));
         const auto decor = placeDecorations(level);
-        CHECK(decor.size() == placeDecorations(level).size()); // same level, same decorations
+        CHECK(decor.size() == placeDecorations(level).size()); // This part of the code - same level, same decorations
         int bunting = 0;
         for (const Decoration& d : decor) {
             const PlatformDesc& p = level.platforms[static_cast<size_t>(d.platform)];
             const AABB onTop = p.bounds().expanded({0.0f, 0.01f, 0.0f});
-            CHECK(onTop.contains(d.a));                        // stands on its platform's top...
+            CHECK(onTop.contains(d.a));                        // This part of the code - stands on its platform's top...
             CHECK(std::abs(d.a.y - p.top()) < 1e-4f);
             if (d.kind == Decoration::Kind::LampPost) {
                 ++lampPosts;
-                CHECK(p.type == PlatformType::Normal);         // ...only on ordinary platforms that stay put...
+                CHECK(p.type == PlatformType::Normal);         // This part of the code - ...only on ordinary platforms that stay put...
                 CHECK(p.halfExtents.x >= kLampPostMinHalfSize && p.halfExtents.z >= kLampPostMinHalfSize);
-                // ...in a corner, out of the way.
+                // This part of the code - ...in a corner, out of the way.
                 CHECK(std::abs(d.a.x - p.centre.x) > p.halfExtents.x * 0.5f);
                 CHECK(std::abs(d.a.z - p.centre.z) > p.halfExtents.z * 0.5f);
             } else {
@@ -1031,13 +1031,13 @@ TEST(decorations_stand_on_the_right_platforms) {
                 CHECK(glm::length(d.b - d.a) > 1.0f);
             }
         }
-        CHECK(bunting == 2); // one string on the start platform, one on the goal
+        CHECK(bunting == 2); // This part of the code - one string on the start platform, one on the goal
         for (const PlatformDesc& p : level.platforms) {
             bigNormal += (p.type == PlatformType::Normal && p.halfExtents.x >= kLampPostMinHalfSize &&
                           p.halfExtents.z >= kLampPostMinHalfSize) ? 1 : 0;
         }
     }
-    // About one in three of the big ordinary platforms gets a lamp post.
+    // This part of the code - About one in three of the big ordinary platforms gets a lamp post.
     CHECK(lampPosts > bigNormal / 5 && lampPosts < bigNormal / 2);
 }
 
@@ -1045,13 +1045,13 @@ TEST(chamfered_box_is_closed_and_faces_outwards) {
     const glm::vec3 half(0.5f, 0.04f, 0.14f);
     const MeshData m = primitives::chamferedBox(half, 0.014f);
     CHECK(m.indices.size() % 3 == 0);
-    CHECK(m.indices.size() == (6 * 2 + 12 * 2 + 8) * 3u); // 6 faces, 12 bevelled edges, 8 corners
+    CHECK(m.indices.size() == (6 * 2 + 12 * 2 + 8) * 3u); // This part of the code - 6 faces, 12 bevelled edges, 8 corners
     for (const Vertex& v : m.vertices) {
         CHECK(std::abs(v.position.x) <= half.x + 1e-5f && std::abs(v.position.y) <= half.y + 1e-5f &&
               std::abs(v.position.z) <= half.z + 1e-5f);
         CHECK_NEAR(glm::length(v.normal), 1.0f, 1e-4f);
     }
-    // Every triangle is wound to face the same way as its normal, and away from the centre.
+    // This part of the code - Every triangle is wound to face the same way as its normal, and away from the centre.
     for (size_t i = 0; i < m.indices.size(); i += 3) {
         const Vertex& a = m.vertices[m.indices[i]];
         const Vertex& b = m.vertices[m.indices[i + 1]];
@@ -1070,32 +1070,32 @@ TEST(plank_platforms_are_one_deck_of_planks) {
             const PlatformDesc& p = level.platforms[i];
             const auto pieces = buildPlatformPieces(p, seed * 131u + static_cast<uint32_t>(i));
             if (!builtFromPieces(p.type)) {
-                CHECK(pieces.empty()); // crates and clouds are drawn differently
+                CHECK(pieces.empty()); // This part of the code - crates and clouds are drawn differently
                 continue;
             }
-            // What you see is what you stand on: the platform is exactly one plank thick.
+            // This part of the code - What you see is what you stand on: the platform is exactly one plank thick.
             CHECK_NEAR(p.halfExtents.y * 2.0f, kDeckThickness, 1e-5f);
             CHECK(pieces.size() == buildPlatformPieces(p, seed * 131u + static_cast<uint32_t>(i)).size());
             CHECK(pieces.size() >= 2);
             float deckWidth = 0.0f, highestTop = -1e9f;
             for (const PlatformPiece& piece : pieces) {
                 const glm::vec3 half = piece.size * 0.5f;
-                CHECK(std::abs(piece.offset.x) + half.x <= p.halfExtents.x + 0.08f); // small overhang at the ends
+                CHECK(std::abs(piece.offset.x) + half.x <= p.halfExtents.x + 0.08f); // This part of the code - small overhang at the ends
                 CHECK(std::abs(piece.offset.y) + half.y <= p.halfExtents.y + 1e-4f);
                 CHECK(std::abs(piece.offset.z) + half.z <= p.halfExtents.z + 1e-4f);
-                CHECK(piece.size.y > kDeckThickness * 0.9f); // thick boards, not thin slats
+                CHECK(piece.size.y > kDeckThickness * 0.9f); // This part of the code - thick boards, not thin slats
                 CHECK(piece.tone > 0.7f && piece.tone < 1.2f);
                 deckWidth += piece.size.z + kPlankGap;
                 highestTop = std::max(highestTop, piece.offset.y + half.y);
             }
-            CHECK_NEAR(deckWidth, 2.0f * p.halfExtents.z, 1e-3f); // the deck covers the whole top...
-            CHECK_NEAR(highestTop, p.halfExtents.y, 1e-4f);       // ...level with where the player stands
+            CHECK_NEAR(deckWidth, 2.0f * p.halfExtents.z, 1e-3f); // This part of the code - the deck covers the whole top...
+            CHECK_NEAR(highestTop, p.halfExtents.y, 1e-4f);       // This part of the code - ...level with where the player stands
         }
     }
 }
 
 TEST(thinning_the_decks_keeps_every_platform_top) {
-    // makeDecksThin runs at the end of generation; the tops (which every jump was worked
+    // This part of the code - makeDecksThin runs at the end of generation; the tops (which every jump was worked
     // out from) must not move, only the box underneath gets thinner.
     LevelDesc level;
     PlatformDesc normal;
@@ -1109,29 +1109,29 @@ TEST(thinning_the_decks_keeps_every_platform_top) {
     makeDecksThin(level);
     CHECK_NEAR(level.platforms[0].top(), topBefore, 1e-5f);
     CHECK_NEAR(level.platforms[0].halfExtents.y, kDeckThickness * 0.5f, 1e-5f);
-    CHECK_NEAR(level.platforms[1].halfExtents.y, 0.6f, 1e-5f); // crates keep their size
+    CHECK_NEAR(level.platforms[1].halfExtents.y, 0.6f, 1e-5f); // This part of the code - crates keep their size
 }
 
 TEST(next_level_seed_is_random_unless_fixed) {
-    // With --seed: count up, so a seed in a report or a test can be played again exactly.
+    // This part of the code - With --seed: count up, so a seed in a report or a test can be played again exactly.
     CHECK(nextLevelSeed(7, true, 12345u) == 8u);
-    // Normal play: taken from the random number, always in 1..kMaxRandomSeed...
+    // This part of the code - Normal play: taken from the random number, always in 1..kMaxRandomSeed...
     bool sawDifferent = false;
     uint32_t first = nextLevelSeed(5, false, 0u);
     for (uint32_t e = 0; e < 200000; e += 997) {
         const uint32_t seed = nextLevelSeed(5, false, e * 2654435761u);
         CHECK(seed >= 1u && seed <= kMaxRandomSeed);
-        CHECK(seed != 5u); // ...and never the level you just played
+        CHECK(seed != 5u); // This part of the code - ...and never the level you just played
         sawDifferent = sawDifferent || seed != first;
     }
     CHECK(sawDifferent);
-    // Even when the random number would land on the current seed, it moves on.
+    // This part of the code - Even when the random number would land on the current seed, it moves on.
     CHECK(nextLevelSeed(1 + 4242u, false, 4242u) != 1 + 4242u);
     CHECK(nextLevelSeed(kMaxRandomSeed, false, kMaxRandomSeed - 1) == 1u);
 }
 
 TEST(bounce_pads_are_full_size_trampolines) {
-    // After playtest round 2: bounce pads are drawn as a trampoline model built to exactly
+    // This part of the code - After playtest round 2: bounce pads are drawn as a trampoline model built to exactly
     // kBouncePadHalfExtents, so every bounce pad must be that size, and not a plank deck.
     const LevelGenerator gen{JumpPhysics{}};
     int pads = 0;
@@ -1144,11 +1144,11 @@ TEST(bounce_pads_are_full_size_trampolines) {
             ++pads;
             CHECK(!builtFromPieces(p.type));
             CHECK_NEAR(p.halfExtents.x, kBouncePadHalfExtents.x, 1e-5f);
-            CHECK_NEAR(p.halfExtents.y, kBouncePadHalfExtents.y, 1e-5f); // not thinned like the plank decks
+            CHECK_NEAR(p.halfExtents.y, kBouncePadHalfExtents.y, 1e-5f); // This part of the code - not thinned like the plank decks
             CHECK_NEAR(p.halfExtents.z, kBouncePadHalfExtents.z, 1e-5f);
         }
     }
-    CHECK(pads > 10); // the check above actually ran
+    CHECK(pads > 10); // This part of the code - the check above actually ran
 }
 
 } // This part of the code is for the namespace
