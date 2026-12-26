@@ -310,16 +310,6 @@ When the level is in view nothing can be skipped. Facing away, the main pass dra
 
 *Cosy pass: the decorations (lamp posts, bunting, cloud puffs) and the character's separate parts add draw calls, because each model part is drawn on its own: at frame 120 on seed 1 the scene now takes about 160 draw calls (it was about 80). The planks added later only cost 2 more (they are instanced). *Measured again after the character detail pass (17 Dec): 171 draw calls at frame 120 (225 of 245 planks and 26 of 33 models drawn) and 164 at frame 300 (127 of 245 planks, 20 of 33 models). The detailed clothes are part of the same model, so they add triangles but no draw calls.* That is still far below what a GPU handles easily, but the bunting pieces are an obvious next candidate for instanced rendering, like the platforms.*
 
-**Frame rate on my machine** (Release build, run with `--no-vsync` so the frame rate isn't capped at the monitor's refresh rate; FPS read from the title bar, averaged over about 10 seconds):
-
-| Machine | Setting | FPS |
-|---|---|---|
-| *(CPU / GPU)* | Everything on | |
-| | Shadows off (F3) | |
-| | Culling off (F5) | |
-| | Facing away, culling on | |
-| | Facing away, culling off | |
-
 Other choices made for speed:
 - The game logic runs at a **fixed 120 Hz**, independent of the frame rate, so a slow frame never changes the physics.
 - The **shadow map is 2048 × 2048 and covers only the area around the player**, so its resolution isn't spread over the whole level. The shadow camera is snapped to whole texels so shadow edges don't shimmer as you move.
