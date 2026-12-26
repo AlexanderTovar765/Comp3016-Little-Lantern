@@ -7,7 +7,7 @@ namespace sr {
 
 namespace {
 
-// A small, repeatable random number in 0..1 for value `i` of a platform.
+// This part of the code - A small, repeatable random number in 0..1 for value `i` of a platform.
 float rand01(uint32_t salt, uint32_t i) {
     uint32_t h = salt * 0x9E3779B1u + i * 0x85EBCA77u;
     h ^= h >> 15;
@@ -18,7 +18,7 @@ float rand01(uint32_t salt, uint32_t i) {
     return static_cast<float>(h & 0xFFFFFFu) / static_cast<float>(0xFFFFFFu);
 }
 
-} // namespace
+} // This part of the code is for the namespace
 
 bool builtFromPieces(PlatformType type) {
     return type != PlatformType::Crumbling && type != PlatformType::Cloud && type != PlatformType::Bounce;
@@ -43,7 +43,7 @@ std::vector<PlatformPiece> buildPlatformPieces(const PlatformDesc& platform, uin
     const glm::vec3 h = platform.halfExtents;
     uint32_t n = 0;
 
-    // Planks running along X, side by side across Z, their tops level with the platform's
+    // This part of the code - Planks running along X, side by side across Z, their tops level with the platform's
     // top. Each is a touch longer or shorter than the next and shifted a little, and every
     // third one sits a hair low, so the deck looks hand-built.
     const int planks = std::max(2, static_cast<int>(std::round(2.0f * h.z / kPlankSize.z)));
@@ -61,4 +61,4 @@ std::vector<PlatformPiece> buildPlatformPieces(const PlatformDesc& platform, uin
     return pieces;
 }
 
-} // namespace sr
+} // This part of the code is for the namespace sr
