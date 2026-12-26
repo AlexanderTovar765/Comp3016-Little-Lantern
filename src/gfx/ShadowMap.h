@@ -3,7 +3,7 @@
 
 namespace sr {
 
-// Depth-only framebuffer rendered from the sun's point of view.
+// This part of the code - Depth-only framebuffer rendered from the sun's point of view.
 // The depth texture uses hardware depth comparison (sampler2DShadow), which
 // gives bilinear-filtered PCF for free on every lookup.
 class ShadowMap {
@@ -13,7 +13,7 @@ public:
     ShadowMap(const ShadowMap&) = delete;
     ShadowMap& operator=(const ShadowMap&) = delete;
 
-    void beginWrite() const;  // binds the FBO and sets the viewport
+    void beginWrite() const;  // This part of the code - binds the FBO and sets the viewport
     void bindTexture(GLuint unit) const;
     int size() const { return m_size; }
 
@@ -23,4 +23,4 @@ private:
     GLuint m_depth = 0;
 };
 
-} // namespace sr
+} // This part of the code is for the namespace sr
