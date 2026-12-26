@@ -32,7 +32,7 @@ bool isSpecial(PlatformType t) {
     return t != PlatformType::Start && t != PlatformType::Normal && t != PlatformType::Goal;
 }
 
-// Platforms that never move or disappear: safe places for crystals.
+// This part of the code - Platforms that never move or disappear: safe places for crystals.
 bool isSolidStatic(PlatformType t) {
     return t == PlatformType::Start || t == PlatformType::Normal || t == PlatformType::Goal || t == PlatformType::Ice;
 }
@@ -50,7 +50,7 @@ glm::vec3 sizeFor(PlatformType type, Rng& rng) {
     }
 }
 
-// Adds a short dead-end side path, 2 or 3 platforms long, branching sideways off the
+// This part of the code - Adds a short dead-end side path, 2 or 3 platforms long, branching sideways off the
 // main path, with an extra life at its end. Every jump must work in both directions,
 // because the player has to come back the same way. Gives up quietly if it doesn't fit.
 void addBranch(LevelDesc& level, Rng& rng, const JumpPhysics& physics, const GeneratorSettings& s) {
@@ -63,7 +63,7 @@ void addBranch(LevelDesc& level, Rng& rng, const JumpPhysics& physics, const Gen
         if (level.platforms[static_cast<size_t>(from)].type != PlatformType::Normal) {
             continue;
         }
-        // Branch off at right angles to the path's direction at that point.
+        // This part of the code - Branch off at right angles to the path's direction at that point.
         glm::vec3 along = level.platforms[static_cast<size_t>(from + 1)].centre -
                           level.platforms[static_cast<size_t>(from - 1)].centre;
         along.y = 0.0f;
@@ -136,7 +136,7 @@ int LevelGenerator::platformCountFor(int levelNumber) const {
 bool LevelGenerator::isJumpReachable(const PlatformDesc& from, const PlatformDesc& to,
                                      const JumpPhysics& physics, float safety) {
     const float launch = launchSpeedFrom(from, physics);
-    // A lift goes up and down, so the player can jump off it at its highest point
+    // This part of the code - A lift goes up and down, so the player can jump off it at its highest point
     // and wait for the next one to reach its lowest.
     const float fromTop = from.top() + (from.isLift() ? from.moveAmplitude : 0.0f);
     const float toTop = to.top() - (to.isLift() ? to.moveAmplitude : 0.0f);
@@ -157,7 +157,7 @@ LevelDesc LevelGenerator::generate(uint32_t seed, int levelNumber) const {
     level.levelNumber = std::max(levelNumber, 1);
     const int platformCount = platformCountFor(level.levelNumber);
 
-    // The special platform types this level may use, in the order they are tried.
+    // This part of the code - The special platform types this level may use, in the order they are tried.
     struct Special { PlatformType type; float chance; };
     std::vector<Special> specials;
     for (const Special& sp : {Special{PlatformType::Bounce, s.bounceChance}, Special{PlatformType::Moving, s.movingChance},
@@ -167,7 +167,7 @@ LevelDesc LevelGenerator::generate(uint32_t seed, int levelNumber) const {
             specials.push_back(sp);
         }
     }
-    // A type introduced on this level must appear at least once, so the player meets it.
+    // This part of the code - A type introduced on this level must appear at least once, so the player meets it.
     PlatformType introduced = PlatformType::Normal;
     for (const Special& sp : specials) {
         if (unlockLevel(sp.type) == level.levelNumber && unlockLevel(sp.type) > 1) {
@@ -203,7 +203,7 @@ LevelDesc LevelGenerator::generate(uint32_t seed, int levelNumber) const {
                 candidate.type = PlatformType::Goal;
             } else if (i >= 3 && !prevSpecial) {
                 if (!introPlaced && attempt < 12) {
-                    candidate.type = introduced; // first chance to show the new type
+                    candidate.type = introduced; // This part of the code - first chance to show the new type
                 } else {
                     for (const Special& sp : specials) {
                         if (rng.chance(sp.chance)) {
@@ -236,7 +236,7 @@ LevelDesc LevelGenerator::generate(uint32_t seed, int levelNumber) const {
                 candidate.moveSpeed = rng.range(0.7f, 1.2f);
                 candidate.movePhase = rng.range(0.0f, 6.2831853f);
             } else if (candidate.type == PlatformType::Lift) {
-                candidate.moveAxis = glm::vec3(0.0f, 1.0f, 0.0f); // straight up and down
+                candidate.moveAxis = glm::vec3(0.0f, 1.0f, 0.0f); // This part of the code - straight up and down
                 candidate.moveAmplitude = rng.range(1.0f, 1.6f);
                 candidate.moveSpeed = rng.range(0.6f, 1.0f);
                 candidate.movePhase = rng.range(0.0f, 6.2831853f);
@@ -307,12 +307,12 @@ LevelDesc LevelGenerator::generate(uint32_t seed, int levelNumber) const {
         }
     }
 
-    // Now and then, a bonus side path leading to an extra life.
+    // This part of the code - Now and then, a bonus side path leading to an extra life.
     if (rng.chance(s.branchChance)) {
         addBranch(level, rng, m_physics, s);
     }
 
-    // Cosy pass: plank platforms are one plank thick (their tops don't move).
+    // This part of the code - Cosy pass: plank platforms are one plank thick (their tops don't move).
     makeDecksThin(level);
 
     float lowest = 0.0f;
