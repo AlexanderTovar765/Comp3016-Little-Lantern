@@ -5,7 +5,7 @@
 
 namespace sr {
 
-// Runtime state of a generated level: moves the moving platforms over time,
+// This part of the code - Runtime state of a generated level: moves the moving platforms over time,
 // keeps their collision boxes up to date, and tracks which crystals have been
 // collected and whether the exit portal is open. Contains no rendering code.
 //
@@ -17,30 +17,30 @@ public:
     struct Crystal {
         glm::vec3 position{0.0f};
         bool collected = false;
-        float collectedAt = 0.0f; // level time when picked up (for the pop animation)
+        float collectedAt = 0.0f; // This part of the code - level time when picked up (for the pop animation)
     };
 
-    // Timings, public so the game, the HUD and the tests agree on them.
-    static constexpr float kCrumbleShakeTime = 0.6f;   // stood on -> starts to fall
-    static constexpr float kCrumbleFallTime = 2.0f;    // falling, before it comes back
-    static constexpr float kCrumbleReturnTime = 0.4f;  // grows back into place
-    static constexpr float kCloudPeriod = 5.0f;        // one full solid -> gone -> solid cycle
-    static constexpr float kCloudSolidTime = 3.2f;     // solid for this long at the start of a cycle
-    static constexpr float kCloudWarningTime = 1.0f;   // flickers for this long before going
-    static constexpr float kCloudFadeTime = 0.3f;      // shrinks / grows over this long
+    // This part of the code - Timings, public so the game, the HUD and the tests agree on them.
+    static constexpr float kCrumbleShakeTime = 0.6f;   // This part of the code - stood on -> starts to fall
+    static constexpr float kCrumbleFallTime = 2.0f;    // This part of the code - falling, before it comes back
+    static constexpr float kCrumbleReturnTime = 0.4f;  // This part of the code - grows back into place
+    static constexpr float kCloudPeriod = 5.0f;        // This part of the code - one full solid -> gone -> solid cycle
+    static constexpr float kCloudSolidTime = 3.2f;     // This part of the code - solid for this long at the start of a cycle
+    static constexpr float kCloudWarningTime = 1.0f;   // This part of the code - flickers for this long before going
+    static constexpr float kCloudFadeTime = 0.3f;      // This part of the code - shrinks / grows over this long
 
     explicit Level(LevelDesc desc);
 
-    // Advances time and moving platforms. Afterwards colliderDeltas() holds how
+    // This part of the code - Advances time and moving platforms. Afterwards colliderDeltas() holds how
     // far each platform moved during this step, which lets the player ride them.
     void update(float dt);
 
-    // Collects every crystal within `radius` of `point`. Returns how many.
+    // This part of the code - Collects every crystal within `radius` of `point`. Returns how many.
     int collectNear(const glm::vec3& point, float radius);
-    // The same for extra-life hearts.
+    // This part of the code - The same for extra-life hearts.
     int collectHeartsNear(const glm::vec3& point, float radius);
 
-    // Tell the level the player is standing on platform `index`. Starts a crumbling
+    // This part of the code - Tell the level the player is standing on platform `index`. Starts a crumbling
     // platform's countdown; returns true if this call started it.
     bool standOn(int index);
 
@@ -50,30 +50,30 @@ public:
     int collectedCount() const;
     int totalCrystals() const { return static_cast<int>(m_crystals.size()); }
 
-    // The exit portal stands above the goal (last) platform and opens once every crystal is collected.
+    // This part of the code - The exit portal stands above the goal (last) platform and opens once every crystal is collected.
     bool portalOpen() const { return collectedCount() == totalCrystals(); }
     glm::vec3 portalPosition() const;
-    float portalYaw() const; // turned to face the platform the player arrives from
+    float portalYaw() const; // This part of the code - turned to face the platform the player arrives from
     const std::vector<AABB>& colliders() const { return m_colliders; }
     const std::vector<glm::vec3>& colliderDeltas() const { return m_deltas; }
 
-    // Platform centre blended between the previous and current step (for smooth rendering).
+    // This part of the code - Platform centre blended between the previous and current step (for smooth rendering).
     glm::vec3 platformCentre(size_t index, float alpha) const;
-    // Whether the player can stand on it right now (crumbled and faded platforms can't be).
+    // This part of the code - Whether the player can stand on it right now (crumbled and faded platforms can't be).
     bool isSolid(size_t index) const { return m_solid[index] != 0; }
-    // Drawing size, 0..1: clouds and returning platforms shrink and grow.
+    // This part of the code - Drawing size, 0..1: clouds and returning platforms shrink and grow.
     float platformScale(size_t index) const;
-    // 0..1: how strongly to flash a warning (shaking crumbling platform, cloud about to fade).
+    // This part of the code - 0..1: how strongly to flash a warning (shaking crumbling platform, cloud about to fade).
     float platformWarning(size_t index) const;
 
     float time() const { return m_time; }
 
 private:
-    // Crumbling platforms: stood on -> shaking -> falling -> returning -> idle.
+    // This part of the code - Crumbling platforms: stood on -> shaking -> falling -> returning -> idle.
     enum class Crumble { Idle, Shaking, Falling, Returning };
     struct CrumbleState {
         Crumble stage = Crumble::Idle;
-        float timer = 0.0f; // time in the current stage
+        float timer = 0.0f; // This part of the code - time in the current stage
     };
 
     glm::vec3 centreAt(size_t index, float t) const;
@@ -91,4 +91,4 @@ private:
     float m_time = 0.0f;
 };
 
-} // namespace sr
+} // This part of the code is for the namespace sr
