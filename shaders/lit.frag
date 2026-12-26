@@ -1,5 +1,5 @@
 #version 450 core
-// Blinn-Phong lighting from one shadowed directional "sun", hemisphere ambient
+// This part of the code - Blinn-Phong lighting from one shadowed directional "sun", hemisphere ambient
 // light, up to 8 point lights (crystals, portal, hearts), materials (stone, cloud
 // and ice platforms, the sea of clouds below, plain-coloured models), a landing
 // marker under the player, and distance fog.
@@ -18,69 +18,69 @@ in VS_OUT {
 
 out vec4 FragColor;
 
-// Materials
-const int MAT_FLAT      = 0; // plain colour (models)
-const int MAT_STONE     = 1; // platforms: triplanar stone + moss, or cloud, or ice (fs.surface)
-const int MAT_CLOUD_SEA = 2; // the sea of clouds far below
-const int MAT_GLOW      = 3; // pure added light: halos and lighthouse beams (additive blending)
+// This part of the code - Materials
+const int MAT_FLAT      = 0; // This part of the code - plain colour (models)
+const int MAT_STONE     = 1; // This part of the code - platforms: triplanar stone + moss, or cloud, or ice (fs.surface)
+const int MAT_CLOUD_SEA = 2; // This part of the code - the sea of clouds far below
+const int MAT_GLOW      = 3; // This part of the code - pure added light: halos and lighthouse beams (additive blending)
 
-// Platform surfaces (per instance)
+// This part of the code - Platform surfaces (per instance)
 const float SURFACE_CLOUD = 1.0;
-const float SURFACE_ICE   = 2.0; // frosty planks
-const float SURFACE_CRATE = 3.0; // wobbly crates (crumbling platforms)
-// Cosy pass, real geometry: platforms built from separate plank meshes
-const float SURFACE_PLANK  = 4.0; // a wooden deck plank
-const float SURFACE_FROSTY = 7.0; // a frosty plank (ice platforms)
+const float SURFACE_ICE   = 2.0; // This part of the code - frosty planks
+const float SURFACE_CRATE = 3.0; // This part of the code - wobbly crates (crumbling platforms)
+// This part of the code - Cosy pass, real geometry: platforms built from separate plank meshes
+const float SURFACE_PLANK  = 4.0; // This part of the code - a wooden deck plank
+const float SURFACE_FROSTY = 7.0; // This part of the code - a frosty plank (ice platforms)
 
 uniform int   uMaterial;
-uniform float uSaturation;    // 1 = normal colour, 0 = greyscale (a locked portal)
-uniform vec3  uEmissive;      // self-lit glow (crystals, portal); unaffected by the sun
-uniform float uSpecular;      // highlight strength
-uniform float uShininess;     // highlight tightness
+uniform float uSaturation;    // This part of the code - 1 = normal colour, 0 = greyscale (a locked portal)
+uniform vec3  uEmissive;      // This part of the code - self-lit glow (crystals, portal); unaffected by the sun
+uniform float uSpecular;      // This part of the code - highlight strength
+uniform float uShininess;     // This part of the code - highlight tightness
 uniform vec3  uCameraPos;
-uniform vec3  uSunDir;        // direction TOWARDS the sun (normalised)
+uniform vec3  uSunDir;        // This part of the code - direction TOWARDS the sun (normalised)
 uniform vec3  uSunColor;
 uniform vec3  uSkyAmbient;
 uniform vec3  uGroundAmbient;
 uniform vec3  uFogColor;
 uniform float uFogDensity;
 uniform float uTime;
-uniform float uCloudSeaHeight; // base height of the cloud sea
-uniform float uCloudSeaRelief; // how tall its billows are
-uniform float uWorldLight;     // 0 = night, 1 = relit (Lightkeeper update)
-uniform bool  uGlowBeam;       // MAT_GLOW: a beam also fades along its length...
-uniform vec3  uGlowOrigin;     // ...from here
-uniform float uGlowLength;     // ...to nothing at this distance
+uniform float uCloudSeaHeight; // This part of the code - base height of the cloud sea
+uniform float uCloudSeaRelief; // This part of the code - how tall its billows are
+uniform float uWorldLight;     // This part of the code - 0 = night, 1 = relit (Lightkeeper update)
+uniform bool  uGlowBeam;       // This part of the code - MAT_GLOW: a beam also fades along its length...
+uniform vec3  uGlowOrigin;     // This part of the code - ...from here
+uniform float uGlowLength;     // This part of the code - ...to nothing at this distance
 
-// Shadows
+// This part of the code - Shadows
 uniform sampler2DShadow uShadowMap;
 uniform bool  uShadowsEnabled;
-uniform float uShadowTexel;   // 1 / shadow map size
+uniform float uShadowTexel;   // This part of the code - 1 / shadow map size
 
-// Procedural textures
+// This part of the code - Procedural textures
 uniform sampler2D uStoneTex;
 uniform sampler2D uDetailTex;
 
-// Point lights
+// This part of the code - Point lights
 #define MAX_POINT_LIGHTS 8
 uniform int   uPointLightCount;
 uniform vec3  uPointLightPos[MAX_POINT_LIGHTS];
 uniform vec3  uPointLightColor[MAX_POINT_LIGHTS];
 uniform float uPointLightRadius[MAX_POINT_LIGHTS];
 
-// Landing marker
+// This part of the code - Landing marker
 uniform bool  uLandingMarker;
 uniform vec3  uPlayerFeet;
 
-// ---------------------------------------------------------------------------
+// This part of the code - ---------------------------------------------------------------------------
 
-// 0 = fully in shadow, 1 = fully lit. Averages 9 lookups (3x3 PCF) for soft edges;
+// This part of the code - 0 = fully in shadow, 1 = fully lit. Averages 9 lookups (3x3 PCF) for soft edges;
 // each lookup is itself filtered by the hardware comparison sampler.
 float shadowFactor(vec3 n) {
     if (!uShadowsEnabled) return 1.0;
     vec3 p = fs.lightSpacePos.xyz / fs.lightSpacePos.w * 0.5 + 0.5;
-    if (p.z > 1.0) return 1.0; // beyond the shadow map's far plane
-    // Slope-scaled bias: surfaces angled away from the sun need more, or they shadow themselves ("acne").
+    if (p.z > 1.0) return 1.0; // This part of the code - beyond the shadow map's far plane
+    // This part of the code - Slope-scaled bias: surfaces angled away from the sun need more, or they shadow themselves ("acne").
     float bias = max(0.0015 * (1.0 - dot(n, uSunDir)), 0.0004);
     float sum = 0.0;
     for (int x = -1; x <= 1; ++x)
@@ -89,14 +89,14 @@ float shadowFactor(vec3 n) {
     return sum / 9.0;
 }
 
-// Projects a texture along all three axes and blends by the normal, so scaled
+// This part of the code - Projects a texture along all three axes and blends by the normal, so scaled
 // boxes never show stretched UVs.
 // A small hash: a repeatable "random" number for a grid cell.
 float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
-// Cosy pass: wooden planks on the tops of platforms. Planks run along X, 0.32 wide, with
+// This part of the code - Cosy pass: wooden planks on the tops of platforms. Planks run along X, 0.32 wide, with
 // dark gaps between them, staggered end joints, a little grain from the detail texture,
 // and each plank a slightly different shade.
 vec3 woodPlanks(vec3 pos) {
@@ -113,7 +113,7 @@ vec3 woodPlanks(vec3 pos) {
     return wood * mix(0.35, 1.0, gap * joint);
 }
 
-// Moss and tiny flowers along the rim of a platform's top. `rim` is 1 at the edge.
+// This part of the code - Moss and tiny flowers along the rim of a platform's top. `rim` is 1 at the edge.
 vec3 mossAndFlowers(vec3 albedo, vec3 pos, float rim) {
     float moss = rim * (0.45 + 0.55 * texture(uDetailTex, pos.xz * 0.35).r);
     albedo = mix(albedo, vec3(0.22, 0.40, 0.14), clamp(moss, 0.0, 1.0) * 0.85);
@@ -129,7 +129,7 @@ vec3 mossAndFlowers(vec3 albedo, vec3 pos, float rim) {
     return albedo;
 }
 
-// One real plank (a separate mesh; fs.meshPos runs -0.5..0.5 along it). Grain streaks along
+// This part of the code - One real plank (a separate mesh; fs.meshPos runs -0.5..0.5 along it). Grain streaks along
 // its length, a few darker growth rings, two nail heads at each end of the top, and on
 // some planks a little moss and a flower or two creeping in at the ends.
 vec3 plankWood(vec3 base, vec3 n, out float ends) {
@@ -140,13 +140,13 @@ vec3 plankWood(vec3 base, vec3 n, out float ends) {
     vec3 wood = base * (0.78 + 0.34 * grain) * (0.9 + 0.1 * rings);
     ends = smoothstep(0.36, 0.5, abs(m.x));
     float topFace = step(0.9, n.y);
-    // Nail heads: two at each end of the top face.
+    // This part of the code - Nail heads: two at each end of the top face.
     vec2 nail = vec2(abs(m.x) - 0.45, abs(m.z) - 0.075);
     float nails = (1.0 - smoothstep(0.008, 0.013, length(nail))) * topFace;
     wood = mix(wood, vec3(0.20, 0.17, 0.16), nails);
-    // Moss creeping in at one end of about a third of the planks.
+    // This part of the code - Moss creeping in at one end of about a third of the planks.
     if (seed > 0.66 && topFace > 0.5) {
-        float side = seed > 0.83 ? 1.0 : -1.0; // which end
+        float side = seed > 0.83 ? 1.0 : -1.0; // This part of the code - which end
         wood = mossAndFlowers(wood, fs.texPos, ends * step(0.0, m.x * side));
     }
     return wood;
@@ -160,7 +160,7 @@ vec3 triplanar(sampler2D tex, vec3 pos, vec3 n, float scale) {
            texture(tex, pos.xy * scale).rgb * w.z;
 }
 
-// Cloud colour: bright on the billow tops, cooler and darker down in the troughs,
+// This part of the code - Cloud colour: bright on the billow tops, cooler and darker down in the troughs,
 // with soft wisps from the detail texture drifting slowly across.
 vec3 cloudSeaAlbedo(vec3 pos) {
     float h = clamp((pos.y - uCloudSeaHeight) / uCloudSeaRelief * 0.5 + 0.5, 0.0, 1.0);
@@ -171,7 +171,7 @@ vec3 cloudSeaAlbedo(vec3 pos) {
     return mix(trough, crest, smoothstep(0.15, 0.85, h)) * (0.85 + 0.3 * wisps);
 }
 
-// Exposure, ACES filmic tone map and gamma (lighting is done in linear space).
+// This part of the code - Exposure, ACES filmic tone map and gamma (lighting is done in linear space).
 // Night scenes get a little more exposure, the way eyes adjust to the dark.
 vec3 toScreen(vec3 color) {
     color *= mix(1.0, 0.8, uWorldLight);
@@ -182,7 +182,7 @@ vec3 toScreen(vec3 color) {
 void main() {
     vec3 n = normalize(fs.normal);
     if (uMaterial == MAT_GLOW) {
-        // A soft glow: strongest where the surface faces the camera (the middle of a halo
+        // This part of the code - A soft glow: strongest where the surface faces the camera (the middle of a halo
         // or beam), fading to nothing at its edges, so the shape itself is never visible.
         vec3 V = normalize(uCameraPos - fs.worldPos);
         float facing = abs(dot(n, V));
@@ -197,25 +197,25 @@ void main() {
         return;
     }
     vec3 albedo = fs.color.rgb;
-    albedo = mix(vec3(dot(albedo, vec3(0.299, 0.587, 0.114))), albedo, uSaturation); // desaturate towards grey
+    albedo = mix(vec3(dot(albedo, vec3(0.299, 0.587, 0.114))), albedo, uSaturation); // This part of the code - desaturate towards grey
 
     float specStrength = uSpecular;
     float shininess = uShininess;
-    float wrap = 0.0; // lets light wrap around the shape: soft-looking materials (cloud)
+    float wrap = 0.0; // This part of the code - lets light wrap around the shape: soft-looking materials (cloud)
 
-    // Edge darkening: a cheap outline that shows each platform's shape.
+    // This part of the code - Edge darkening: a cheap outline that shows each platform's shape.
     vec2 e = min(fs.uv, 1.0 - fs.uv);
     float edge = smoothstep(0.0, 0.03, min(e.x, e.y));
 
-    float top = smoothstep(0.6, 0.9, n.y);                         // 1 on a platform's upward face
-    float rim = 1.0 - smoothstep(0.03, 0.14, min(e.x, e.y));       // 1 at the edge of a face
+    float top = smoothstep(0.6, 0.9, n.y);                         // This part of the code - 1 on a platform's upward face
+    float rim = 1.0 - smoothstep(0.03, 0.14, min(e.x, e.y));       // This part of the code - 1 at the edge of a face
 
     if (uMaterial == MAT_STONE && fs.surface > SURFACE_PLANK - 0.5) {
-        // Cosy pass, real geometry. Each plank is its own chamfered mesh, so the gaps,
+        // This part of the code - Cosy pass, real geometry. Each plank is its own chamfered mesh, so the gaps,
         // bevels and uneven boards are actual shape, lit and shadowed properly.
         // fs.color already holds the plank's wood colour, type tint and shade.
         float s = fs.surface;
-        float bevel = 1.0 - edge; // flat faces have uv 0..1; the bevel strips have uv 0
+        float bevel = 1.0 - edge; // This part of the code - flat faces have uv 0..1; the bevel strips have uv 0
         if (s > SURFACE_FROSTY - 0.5) {
             float ends;
             vec3 wood = plankWood(albedo, n, ends);
@@ -228,10 +228,10 @@ void main() {
         } else {
             float ends;
             albedo = plankWood(albedo, n, ends);
-            albedo *= mix(1.0, 0.82, bevel); // rounded-over edges a touch darker, like end grain
+            albedo *= mix(1.0, 0.82, bevel); // This part of the code - rounded-over edges a touch darker, like end grain
         }
     } else if (uMaterial == MAT_STONE && fs.surface > SURFACE_CRATE - 0.5) {
-        // Crate: light wood on every face, with a darker frame round the edge and a
+        // This part of the code - Crate: light wood on every face, with a darker frame round the edge and a
         // diagonal brace across it.
         vec2 uv = fs.uv;
         float boards = fract(uv.y * 4.0);
@@ -242,10 +242,10 @@ void main() {
         float brace = 1.0 - smoothstep(0.035, 0.06, abs(uv.x - uv.y));
         vec3 dark = vec3(0.45, 0.30, 0.17) * (0.85 + 0.25 * grain);
         albedo = mix(pine, dark, max(frame, brace));
-        albedo = mix(albedo, albedo * fs.color.rgb * 1.6, 0.25); // a hint of the platform colour (the warning flash shows here)
+        albedo = mix(albedo, albedo * fs.color.rgb * 1.6, 0.25); // This part of the code - a hint of the platform colour (the warning flash shows here)
         albedo *= mix(0.6, 1.0, edge);
     } else if (uMaterial == MAT_STONE && fs.surface > SURFACE_ICE - 0.5) {
-        // Frosty planks: planks on top under a layer of frost that glitters, icy stone
+        // This part of the code - Frosty planks: planks on top under a layer of frost that glitters, icy stone
         // on the sides, and very shiny.
         vec3 stone = triplanar(uStoneTex, fs.texPos, n, 0.5) * vec3(0.75, 0.85, 0.95);
         vec3 frost = mix(woodPlanks(fs.texPos), vec3(0.86, 0.94, 1.0), 0.7);
@@ -258,14 +258,14 @@ void main() {
         specStrength = 1.2;
         shininess = 120.0;
     } else if (uMaterial == MAT_STONE && fs.surface > SURFACE_CLOUD - 0.5) {
-        // Cloud: soft white puff with drifting wisps, no hard outline.
+        // This part of the code - Cloud: soft white puff with drifting wisps, no hard outline.
         float puff = triplanar(uDetailTex, fs.texPos + vec3(uTime * 0.15, 0.0, 0.0), n, 0.25).r;
         albedo *= 0.88 + 0.24 * puff;
         albedo *= mix(0.7, 1.0, edge);
         specStrength = 0.0;
         wrap = 0.6;
     } else if (uMaterial == MAT_STONE) {
-        // Cosy pass: warm stone on the sides, wooden planks on top with moss and little
+        // This part of the code - Cosy pass: warm stone on the sides, wooden planks on top with moss and little
         // flowers round the rim. The platform's colour (its type) tints both a little.
         // Everything is textured with fs.texPos, pinned to the platform, so it moves with it.
         vec3 tint = albedo;
@@ -279,7 +279,7 @@ void main() {
         wrap = 0.35;
     }
 
-    // Sun: diffuse + Blinn-Phong specular, dimmed by the shadow map
+    // This part of the code - Sun: diffuse + Blinn-Phong specular, dimmed by the shadow map
     vec3 V = normalize(uCameraPos - fs.worldPos);
     vec3 L = normalize(uSunDir);
     vec3 H = normalize(L + V);
@@ -287,10 +287,10 @@ void main() {
     float spec = pow(max(dot(n, H), 0.0), shininess) * specStrength * step(0.0, diff);
     vec3 color = (albedo * diff + vec3(spec)) * uSunColor * shadowFactor(n);
 
-    // Hemisphere ambient: sky colour from above, ground bounce from below.
+    // This part of the code - Hemisphere ambient: sky colour from above, ground bounce from below.
     color += albedo * mix(uGroundAmbient, uSkyAmbient, n.y * 0.5 + 0.5);
 
-    // Point lights with a smooth fall-off that reaches exactly zero at their radius.
+    // This part of the code - Point lights with a smooth fall-off that reaches exactly zero at their radius.
     for (int i = 0; i < uPointLightCount; ++i) {
         vec3 toLight = uPointLightPos[i] - fs.worldPos;
         float d = length(toLight);
@@ -303,29 +303,29 @@ void main() {
         color += (albedo * pd + vec3(ps)) * uPointLightColor[i] * att;
     }
 
-    // Landing marker: darken upward faces directly beneath the player, so the
+    // This part of the code - Landing marker: darken upward faces directly beneath the player, so the
     // landing spot is always readable whatever the sun angle.
     if (uLandingMarker && n.y > 0.5 && fs.worldPos.y < uPlayerFeet.y + 0.05) {
         float r = length(fs.worldPos.xz - uPlayerFeet.xz);
         float heightAbove = uPlayerFeet.y - fs.worldPos.y;
         float radius = 0.45 + 0.04 * heightAbove;
         float marker = 1.0 - smoothstep(radius * 0.7, radius, r);
-        marker *= 1.0 - smoothstep(10.0, 25.0, heightAbove); // fades out over long drops
+        marker *= 1.0 - smoothstep(10.0, 25.0, heightAbove); // This part of the code - fades out over long drops
         color *= 1.0 - 0.55 * marker;
     }
 
     color += uEmissive;
 
     if (uMaterial == MAT_STONE && fs.surface > SURFACE_ICE - 0.5) {
-        // Fresnel: ice reflects more sky at grazing angles.
+        // This part of the code - Fresnel: ice reflects more sky at grazing angles.
         float fresnel = pow(1.0 - max(dot(n, V), 0.0), 4.0);
         color = mix(color, uFogColor * 1.1, 0.15 + 0.5 * fresnel);
     }
     if (uMaterial == MAT_CLOUD_SEA) {
-        color += vec3(0.05, 0.06, 0.08) * mix(0.35, 1.0, uWorldLight); // clouds glow faintly with scattered light
+        color += vec3(0.05, 0.06, 0.08) * mix(0.35, 1.0, uWorldLight); // This part of the code - clouds glow faintly with scattered light
     }
 
-    // Exponential-squared fog towards the horizon colour.
+    // This part of the code - Exponential-squared fog towards the horizon colour.
     float dist = length(uCameraPos - fs.worldPos);
     float fog = 1.0 - exp(-pow(dist * uFogDensity, 2.0));
     color = mix(color, uFogColor, clamp(fog, 0.0, 1.0));
