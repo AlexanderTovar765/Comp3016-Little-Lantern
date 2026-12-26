@@ -25,19 +25,19 @@ struct Palette {
     glm::vec3 sun, skyAmbient, groundAmbient, horizon, zenith, below, clouds, fog;
 };
 const Palette kNight{
-    {0.09f, 0.11f, 0.20f},    // moonlight
+    {0.09f, 0.11f, 0.20f},    // This part of the code - moonlight
     {0.012f, 0.016f, 0.035f}, {0.005f, 0.005f, 0.01f},
-    {0.05f, 0.07f, 0.16f},    // horizon
-    {0.004f, 0.007f, 0.03f},  // zenith
-    {0.05f, 0.06f, 0.11f},    // below the horizon
-    {0.09f, 0.11f, 0.20f},    // sky clouds
-    {0.04f, 0.055f, 0.12f},   // fog
+    {0.05f, 0.07f, 0.16f},    // This part of the code - horizon
+    {0.004f, 0.007f, 0.03f},  // This part of the code - zenith
+    {0.05f, 0.06f, 0.11f},    // This part of the code - below the horizon
+    {0.09f, 0.11f, 0.20f},    // This part of the code - sky clouds
+    {0.04f, 0.055f, 0.12f},   // This part of the code - fog
 };
 const Palette kRelit{
-    {0.95f, 0.66f, 0.40f},    // warm golden light
+    {0.95f, 0.66f, 0.40f},    // This part of the code - warm golden light
     {0.10f, 0.08f, 0.12f}, {0.07f, 0.04f, 0.03f},
-    {0.80f, 0.42f, 0.24f},    // a glowing amber horizon
-    {0.05f, 0.07f, 0.20f},    // still night overhead
+    {0.80f, 0.42f, 0.24f},    // This part of the code - a glowing amber horizon
+    {0.05f, 0.07f, 0.20f},    // This part of the code - still night overhead
     {0.36f, 0.22f, 0.18f},
     {0.55f, 0.36f, 0.30f},
     {0.42f, 0.25f, 0.18f},
@@ -52,20 +52,20 @@ Palette blend(float t) {
 const glm::vec3 kSunDir = glm::normalize(glm::vec3(0.45f, 0.80f, 0.30f));
 constexpr float kFogDensity = 0.0026f;
 
-// Shadows: a 2048x2048 depth map covering a 64x64 area around the player.
+// This part of the code - Shadows: a 2048x2048 depth map covering a 64x64 area around the player.
 constexpr int kShadowMapSize = 2048;
-constexpr float kShadowExtent = 32.0f; // half-width of the shadowed area
-constexpr float kShadowDepth = 90.0f;  // how far the sun's view reaches in front and behind
+constexpr float kShadowExtent = 32.0f; // This part of the code - half-width of the shadowed area
+constexpr float kShadowDepth = 90.0f;  // This part of the code - how far the sun's view reaches in front and behind
 
-// Texture units used by lit.frag
+// This part of the code - Texture units used by lit.frag
 constexpr GLuint kShadowUnit = 0;
 constexpr GLuint kStoneUnit = 1;
 constexpr GLuint kDetailUnit = 2;
 
-// Must match the MAT_ constants in lit.frag
+// This part of the code - Must match the MAT_ constants in lit.frag
 enum Material { MatFlat = 0, MatStone = 1, MatCloudSea = 2, MatGlow = 3 };
 
-// How tall the billows of the cloud sea are, and how much the noise is squeezed sideways:
+// This part of the code - How tall the billows of the cloud sea are, and how much the noise is squeezed sideways:
 // the terrain noise makes hills ~100 units across; squeezed by 0.3 they become cloud-sized billows.
 constexpr float kCloudSeaRelief = 7.0f;
 constexpr float kCloudSeaSqueeze = 0.3f;
@@ -79,15 +79,15 @@ Renderer::Renderer(const std::string& shaderDir)
       m_depth(Shader::fromFiles(shaderDir + "shadow.vert", shaderDir + "shadow.frag")) {
     m_cube = std::make_unique<Mesh>(primitives::cube());
     m_plank = std::make_unique<Mesh>(primitives::chamferedBox(kPlankSize * 0.5f, kPlankBevel));
-    m_stoneTex = std::make_unique<Texture2D>(makeStoneTexture(256, 11u));   // procedural, no image files
+    m_stoneTex = std::make_unique<Texture2D>(makeStoneTexture(256, 11u));   // This part of the code - procedural, no image files
     m_detailTex = std::make_unique<Texture2D>(makeDetailTexture(256, 23u));
     m_shadowMap = std::make_unique<ShadowMap>(kShadowMapSize);
 
-    // Instance buffer for the platforms, connected to the cube's VAO once.
+    // This part of the code - Instance buffer for the platforms, connected to the cube's VAO once.
     glGenBuffers(1, &m_instanceBuffer);
     ensureInstanceCapacity(64);
     m_cube->attachInstanceBuffer(m_instanceBuffer);
-    m_plank->attachInstanceBuffer(m_instanceBuffer); // both meshes read the same buffer
+    m_plank->attachInstanceBuffer(m_instanceBuffer); // This part of the code - both meshes read the same buffer
     glGenVertexArrays(1, &m_emptyVao);
 
     // This part of the code is for the constant uniforms are set once here, not every frame.
@@ -112,7 +112,7 @@ Renderer::~Renderer() {
 }
 
 void Renderer::setCloudSea(uint32_t seed, const glm::vec3& centre, float height) {
-    // The same Perlin-noise height field that used to be the ground, now shaped and
+    // This part of the code - The same Perlin-noise height field that used to be the ground, now shaped and
     // shaded as rolling cloud tops. Same seed as the level, so each level's clouds differ.
     const PerlinNoise noise(seed);
     m_cloudSea = std::make_unique<Mesh>(primitives::terrain(noise, 256, kCloudSeaWidth / kCloudSeaSqueeze, kCloudSeaRelief));
@@ -126,13 +126,13 @@ void Renderer::render(const RenderScene& scene, glm::ivec2 framebufferSize, cons
     const glm::mat4 viewProj = scene.projection * scene.view;
     cullAndUpload(scene, viewProj, settings);
 
-    // 1. Shadow pass: draw the scene's depth from the sun into the shadow map.
+    // This part of the code - 1. Shadow pass: draw the scene's depth from the sun into the shadow map.
     updateLightMatrix(scene.shadowFocus);
     if (settings.shadows) {
         shadowPass(scene);
     }
 
-    // 2. Main pass, to the window.
+    // This part of the code - 2. Main pass, to the window.
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glViewport(0, 0, framebufferSize.x, framebufferSize.y);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -155,23 +155,23 @@ void Renderer::ensureInstanceCapacity(size_t count) {
 }
 
 void Renderer::cullAndUpload(const RenderScene& scene, const glm::mat4& viewProj, const RenderSettings& settings) {
-    // Frustum culling: skip anything whose bounding box is entirely outside the view.
+    // This part of the code - Frustum culling: skip anything whose bounding box is entirely outside the view.
     const Frustum frustum(viewProj);
-    // Each group's own mesh size, so the bounding box tested is the right shape.
+    // This part of the code - Each group's own mesh size, so the bounding box tested is the right shape.
     const std::vector<PlatformDraw>* lists[GroupCount] = {&scene.platforms, &scene.planks};
     const AABB boxes[GroupCount] = {
-        {glm::vec3(-1.0f), glm::vec3(1.0f)}, // the unit cube spans [-1, 1]
+        {glm::vec3(-1.0f), glm::vec3(1.0f)}, // This part of the code - the unit cube spans [-1, 1]
         {-kPlankSize * 0.5f, kPlankSize * 0.5f},
     };
 
     m_instances.clear();
-    for (int g = 0; g < GroupCount; ++g) { // first: every instance (all may cast shadows)
+    for (int g = 0; g < GroupCount; ++g) { // This part of the code - first: every instance (all may cast shadows)
         m_groups[g].all = {m_instances.size(), lists[g]->size()};
         for (const PlatformDraw& p : *lists[g]) {
             m_instances.push_back({p.model, p.color, glm::vec4(p.textureOrigin, p.surface)});
         }
     }
-    for (int g = 0; g < GroupCount; ++g) { // then: only the visible ones
+    for (int g = 0; g < GroupCount; ++g) { // This part of the code - then: only the visible ones
         const size_t first = m_instances.size();
         for (const PlatformDraw& p : *lists[g]) {
             if (!settings.frustumCulling || frustum.intersects(transformAABB(boxes[g], p.model))) {
@@ -192,7 +192,7 @@ void Renderer::cullAndUpload(const RenderScene& scene, const glm::mat4& viewProj
         }
     }
 
-    // Upload both blocks in one go. Re-allocating ("orphaning") the buffer first lets the
+    // This part of the code - Upload both blocks in one go. Re-allocating ("orphaning") the buffer first lets the
     // driver hand us fresh memory instead of waiting for last frame's draws to finish.
     ensureInstanceCapacity(m_instances.size());
     glBindBuffer(GL_ARRAY_BUFFER, m_instanceBuffer);
@@ -211,7 +211,7 @@ void Renderer::cullAndUpload(const RenderScene& scene, const glm::mat4& viewProj
 }
 
 void Renderer::updateLightMatrix(const glm::vec3& focus) {
-    // An orthographic (parallel) view along the sun's direction, following the player.
+    // This part of the code - An orthographic (parallel) view along the sun's direction, following the player.
     // Its centre is snapped to whole shadow-map texels so shadow edges don't shimmer
     // as the player moves.
     const glm::mat4 lightView = glm::lookAt(glm::vec3(0.0f), -kSunDir, glm::vec3(0.0f, 1.0f, 0.0f));
@@ -235,13 +235,13 @@ void Renderer::drawGroup(const Mesh& mesh, const InstanceRange& range) {
 
 void Renderer::shadowPass(const RenderScene& scene) {
     m_shadowMap->beginWrite();
-    // Back faces go into the shadow map: removes most "shadow acne" on lit faces.
+    // This part of the code - Back faces go into the shadow map: removes most "shadow acne" on lit faces.
     glCullFace(GL_FRONT);
     m_depth.use();
     m_depth.set("uLightViewProj", m_lightViewProj);
     m_depth.set("uInstanced", true);
-    drawGroup(*m_cube, m_groups[GroupBoxes].all);   // every crate, one call
-    drawGroup(*m_plank, m_groups[GroupPlanks].all); // every plank, one call
+    drawGroup(*m_cube, m_groups[GroupBoxes].all);   // This part of the code - every crate, one call
+    drawGroup(*m_plank, m_groups[GroupPlanks].all); // This part of the code - every plank, one call
     m_depth.set("uInstanced", false);
     drawModels(m_depth, scene, true, false);
     glCullFace(GL_BACK);
@@ -258,7 +258,7 @@ void Renderer::setFrameUniforms(const RenderScene& scene, const glm::mat4& viewP
     m_lit.set("uShadowsEnabled", settings.shadows);
     m_lit.set("uLandingMarker", settings.landingMarker);
     m_lit.set("uPlayerFeet", scene.playerFeet);
-    m_lit.set("uSaturation", 1.0f); // full colour unless a model asks for less
+    m_lit.set("uSaturation", 1.0f); // This part of the code - full colour unless a model asks for less
     const Palette pal = blend(scene.worldLight);
     m_lit.set("uSunColor", pal.sun);
     m_lit.set("uSkyAmbient", pal.skyAmbient);
@@ -284,7 +284,7 @@ void Renderer::glowPass(const RenderScene& scene) {
     if (scene.glows.empty()) {
         return;
     }
-    // Additive blending: each glow adds light on top of what's there, so overlapping
+    // This part of the code - Additive blending: each glow adds light on top of what's there, so overlapping
     // glows get brighter and the order doesn't matter. The depth test still hides glows
     // behind solid things, but glows don't write depth, so they never hide each other.
     // Halos draw only their front faces (drawing both would double their light); beams
@@ -320,7 +320,7 @@ void Renderer::cloudSeaPass() {
     if (!m_cloudSea) {
         return;
     }
-    // The cloud sea only partly overlaps the shadow map, so it doesn't receive
+    // This part of the code - The cloud sea only partly overlaps the shadow map, so it doesn't receive
     // platform shadows (they would pop in and out at the map's edge).
     m_lit.set("uShadowsEnabled", false);
     m_lit.set("uEmissive", glm::vec3(0.0f));
@@ -344,13 +344,13 @@ void Renderer::drawModels(const Shader& shader, const RenderScene& scene, bool d
     for (size_t i = 0; i < scene.models.size(); ++i) {
         const ModelInstance& inst = scene.models[i];
         if (cull && !m_modelVisible[i]) {
-            continue; // off-screen
+            continue; // This part of the code - off-screen
         }
         shader.set("uModel", inst.transform);
         if (!depthOnly) {
             shader.set("uSaturation", inst.saturation);
         }
-        // A model is made of parts (one per material), each with its own colours from the .mtl file.
+        // This part of the code - A model is made of parts (one per material), each with its own colours from the .mtl file.
         for (const Model::Part& part : inst.model->parts()) {
             if (!depthOnly) {
                 shader.set("uColor", glm::vec4(part.diffuse * inst.tint, 1.0f));
@@ -396,13 +396,13 @@ void Renderer::platformPass(const RenderScene& scene, const glm::mat4& viewProj,
     m_lit.set("uShininess", 16.0f);
     m_lit.set("uEmissive", glm::vec3(0.0f));
     m_lit.set("uInstanced", true);
-    // Every visible crate and plank: two draw calls in all.
+    // This part of the code - Every visible crate and plank: two draw calls in all.
     drawGroup(*m_cube, m_groups[GroupBoxes].visible);
-    m_lit.set("uSpecular", 0.12f); // varnished wood catches a little more light
+    m_lit.set("uSpecular", 0.12f); // This part of the code - varnished wood catches a little more light
     m_lit.set("uShininess", 24.0f);
     drawGroup(*m_plank, m_groups[GroupPlanks].visible);
     m_lit.set("uInstanced", false);
-    drawModels(m_lit, scene, false, true); // robot, crystals and portal
+    drawModels(m_lit, scene, false, true); // This part of the code - robot, crystals and portal
     if (wireframe) {
         glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
     }
