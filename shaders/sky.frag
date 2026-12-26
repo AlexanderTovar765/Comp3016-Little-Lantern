@@ -1,5 +1,5 @@
 #version 450 core
-// Procedural sky: vertical gradient, sun disc + glow and drifting clouds.
+// This part of the code - Procedural sky: vertical gradient, sun disc + glow and drifting clouds.
 // Lightkeeper update: at night (uWorldLight 0) the sun becomes a pale moon, stars come
 // out, and the colours come from the night palette; relit (1) it is a warm golden sky.
 
@@ -11,9 +11,9 @@ uniform vec3 uCameraPos;
 uniform vec3 uSunDir;
 uniform vec3 uHorizonColor;
 uniform vec3 uZenithColor;
-uniform vec3 uBelowColor;   // haze below the horizon, over the sea of clouds
+uniform vec3 uBelowColor;   // This part of the code - haze below the horizon, over the sea of clouds
 uniform vec3 uCloudColor;
-uniform float uWorldLight;  // 0 = night, 1 = relit
+uniform float uWorldLight;  // This part of the code - 0 = night, 1 = relit
 uniform float uTime;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -25,7 +25,7 @@ float valueNoise(vec2 p) {
                mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
 }
 
-// Stars: the sky is divided into small cells by direction; a few cells hold a star
+// This part of the code - Stars: the sky is divided into small cells by direction; a few cells hold a star
 // (a tiny bright dot, twinkling slowly).
 float stars(vec3 dir) {
     vec2 sph = vec2(atan(dir.z, dir.x), asin(clamp(dir.y, -1.0, 1.0)));
@@ -51,13 +51,13 @@ void main() {
 
     float up = clamp(dir.y, -1.0, 1.0);
     vec3 color = mix(uHorizonColor, uZenithColor, pow(max(up, 0.0), 0.6));
-    // Below the horizon: a haze that blends into the sea of clouds.
+    // This part of the code - Below the horizon: a haze that blends into the sea of clouds.
     color = mix(color, uBelowColor, smoothstep(0.0, -0.25, up));
 
-    // Stars fade out as the sky is relit.
+    // This part of the code - Stars fade out as the sky is relit.
     color += vec3(0.9, 0.95, 1.0) * stars(dir) * (1.0 - uWorldLight) * smoothstep(0.0, 0.2, up) * 1.5;
 
-    // The sun at its brightest; a small, pale moon at night.
+    // This part of the code - The sun at its brightest; a small, pale moon at night.
     float sun = max(dot(dir, normalize(uSunDir)), 0.0);
     vec3 sunDisc = vec3(1.0, 0.85, 0.6) * (pow(sun, 900.0) * 6.0 + pow(sun, 12.0) * 0.25);
     vec3 moonDisc = vec3(0.75, 0.82, 1.0) * (smoothstep(0.9993, 0.9996, sun) * 1.6 + pow(sun, 40.0) * 0.08);
@@ -69,7 +69,7 @@ void main() {
         color = mix(color, uCloudColor, c * 0.65 * smoothstep(0.0, 0.25, up));
     }
 
-    // Exposure (a little more at night), ACES filmic tone map and gamma (lighting is done in linear space).
+    // This part of the code - Exposure (a little more at night), ACES filmic tone map and gamma (lighting is done in linear space).
     color *= mix(1.0, 0.8, uWorldLight);
     color = clamp((color * (2.51 * color + 0.03)) / (color * (2.43 * color + 0.59) + 0.14), 0.0, 1.0);
     FragColor = vec4(pow(color, vec3(1.0 / 2.2)), 1.0);
