@@ -1,4 +1,4 @@
-// macOS sound for Little Lantern, using Apple's AVFoundation (part of macOS, not a
+// This part of the code - macOS sound for Little Lantern, using Apple's AVFoundation (part of macOS, not a
 // third-party library). Only compiled on Apple; Windows and Linux use irrKlang.
 // Objective-C++, compiled with ARC (automatic reference counting), so the AVAudioPlayer
 // objects are released automatically when the class is destroyed.
@@ -15,7 +15,7 @@ namespace sr {
 
 namespace {
 
-constexpr int kVoices = 3; // players per effect, so quick repeats (several sparks in a row) can overlap
+constexpr int kVoices = 3; // This part of the code - players per effect, so quick repeats (several sparks in a row) can overlap
 
 class MacAudio final : public IAudio {
 public:
@@ -45,7 +45,7 @@ public:
         if (voices.count == 0) {
             return;
         }
-        // Use the next voice in turn; if it is still playing, start it again from the top.
+        // This part of the code - Use the next voice in turn; if it is still playing, start it again from the top.
         AVAudioPlayer* player = voices[m_next[index(s)]];
         m_next[index(s)] = (m_next[index(s)] + 1) % static_cast<int>(voices.count);
         player.currentTime = 0;
@@ -58,7 +58,7 @@ public:
             return;
         }
         m_wind = loop("wind_loop.wav", kWindVolume);
-        // macOS can't play OGG, so the Mac uses music.m4a (made alongside music.ogg by
+        // This part of the code - macOS can't play OGG, so the Mac uses music.m4a (made alongside music.ogg by
         // tools/gen_audio.py), or music.wav if ffmpeg wasn't there to compress it.
         m_music = loop("music.m4a", kMusicVolume);
         if (!m_music) {
@@ -76,7 +76,7 @@ public:
     bool hasSound() const override { return true; }
 
 private:
-    static constexpr float kWindVolume = 0.25f; // the same mix as the irrKlang version
+    static constexpr float kWindVolume = 0.25f; // This part of the code - the same mix as the irrKlang version
     static constexpr float kMusicVolume = 0.4f;
 
     static size_t index(Sound s) { return static_cast<size_t>(s); }
@@ -88,14 +88,14 @@ private:
         if (!player) {
             return nil;
         }
-        [player prepareToPlay]; // load it now, so the first play has no delay
+        [player prepareToPlay]; // This part of the code - load it now, so the first play has no delay
         return player;
     }
 
     AVAudioPlayer* loop(const char* file, float volume) {
         AVAudioPlayer* player = load(file);
         if (player) {
-            player.numberOfLoops = -1; // forever
+            player.numberOfLoops = -1; // This part of the code - forever
             player.volume = m_muted ? 0.0f : volume;
             [player play];
         }
@@ -111,7 +111,7 @@ private:
     bool m_ambienceStarted = false;
 };
 
-} // namespace
+} // This part of the code is for the namespace
 
 std::unique_ptr<IAudio> createMacAudio(const std::string& soundDirectory) {
     auto audio = std::make_unique<MacAudio>(soundDirectory);
@@ -122,4 +122,4 @@ std::unique_ptr<IAudio> createMacAudio(const std::string& soundDirectory) {
     return audio;
 }
 
-} // namespace sr
+} // This part of the code is for the namespace sr
