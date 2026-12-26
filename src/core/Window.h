@@ -16,7 +16,7 @@ struct WindowConfig {
     bool fullscreen = false;
     bool visible = true;
     int msaaSamples = 4;
-    bool forceGL41 = false; // skip 4.5 and use the OpenGL 4.1 path (what macOS supports), for testing it on Windows
+    bool forceGL41 = false; // This part of the code - skip 4.5 and use the OpenGL 4.1 path (what macOS supports), for testing it on Windows
 };
 
 // This part of the code is for the RAII wrapper around a GLFW window + OpenGL 4.5 core context.
