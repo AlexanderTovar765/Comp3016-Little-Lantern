@@ -37,4 +37,4 @@ const std::string& relitLine(int level) {
     return lines[static_cast<size_t>(i < 0 ? 0 : i)];
 }
 
-} // namespace sr::story
+} // This part of the code is for the namespace sr::story
