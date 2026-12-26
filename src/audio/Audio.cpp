@@ -47,7 +47,7 @@ private:
 class IrrKlangAudio final : public IAudio {
 public:
     IrrKlangAudio(irrklang::ISoundEngine* engine, std::string dir) : m_engine(engine), m_dir(std::move(dir)) {
-        // Preload so the first play of each effect has no disk hitch.
+        // This part of the code - Preload so the first play of each effect has no disk hitch.
         for (Sound s : {Sound::Jump, Sound::Land, Sound::Collect, Sound::Bounce, Sound::Fall, Sound::PortalOpen,
                         Sound::Win, Sound::ExtraLife, Sound::Crumble, Sound::GameOver}) {
             m_engine->addSoundSourceFromFile((m_dir + soundFileName(s)).c_str(), irrklang::ESM_AUTO_DETECT, true);
@@ -60,7 +60,7 @@ public:
     void startAmbience() override {
         if (!m_ambienceStarted) {
             loop("wind_loop.wav", 0.25f);
-            // Added after playtest round 2: cosy holiday music. music.ogg is the normal
+            // This part of the code - Added after playtest round 2: cosy holiday music. music.ogg is the normal
             // file; music.wav is what tools/gen_audio.py writes if ffmpeg wasn't there to
             // compress it. It plays quietly under the effects.
             if (!loop("music.ogg", 0.4f)) {
@@ -78,14 +78,14 @@ public:
     bool isMuted() const override { return m_muted; }
 
 private:
-    // Starts a looping, streamed sound; false if the file couldn't be played.
+    // This part of the code - Starts a looping, streamed sound; false if the file couldn't be played.
     bool loop(const char* file, float volume) {
         irrklang::ISound* sound = m_engine->play2D((m_dir + file).c_str(), true, false, true);
         if (!sound) {
             return false;
         }
         sound->setVolume(volume);
-        sound->drop(); // we don't keep a handle; the engine owns it
+        sound->drop(); // This part of the code - we don't keep a handle; the engine owns it
         return true;
     }
 
@@ -96,7 +96,7 @@ private:
 };
 #endif
 
-} // namespace
+} // This part of the code is for the namespace
 
 std::unique_ptr<IAudio> createAudio(const std::string& soundDirectory) {
 #ifdef SR_USE_IRRKLANG
@@ -106,7 +106,7 @@ std::unique_ptr<IAudio> createAudio(const std::string& soundDirectory) {
     }
     std::fprintf(stderr, "Audio: irrKlang device failed to start, continuing without sound\n");
 #elif defined(SR_USE_MAC_AUDIO)
-    // macOS: irrKlang's Mac library predates Apple-chip Macs, so Macs use Apple's own
+    // This part of the code - macOS: irrKlang's Mac library predates Apple-chip Macs, so Macs use Apple's own
     // AVFoundation instead (see MacAudio.mm). Windows always uses irrKlang above.
     if (std::unique_ptr<IAudio> mac = createMacAudio(soundDirectory)) {
         std::printf("Audio: macOS (AVFoundation)\n");
@@ -120,4 +120,4 @@ std::unique_ptr<IAudio> createAudio(const std::string& soundDirectory) {
     return std::make_unique<SilentAudio>();
 }
 
-} // namespace sr
+} // This part of the code is for the namespace sr
