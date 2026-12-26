@@ -11,7 +11,7 @@ struct Glyph {
     const char* rows[kGlyphHeight];
 };
 
-// Drawn by hand for this project. Rows are read top to bottom.
+// This part of the code - Drawn by hand for this project. Rows are read top to bottom.
 const Glyph kGlyphs[] = {
     {'A', {" ### ", "#   #", "#   #", "#####", "#   #", "#   #", "#   #"}},
     {'B', {"#### ", "#   #", "#   #", "#### ", "#   #", "#   #", "#### "}},
@@ -63,12 +63,12 @@ const Glyph kGlyphs[] = {
     {'<', {"   # ", "  #  ", " #   ", "#    ", " #   ", "  #  ", "   # "}},
     {'>', {" #   ", "  #  ", "   # ", "    #", "   # ", "  #  ", " #   "}},
     {'\'', {"  #  ", "  #  ", " #   ", "     ", "     ", "     ", "     "}},
-    {'*', {"  #  ", " ### ", "#####", "#####", "#####", " ### ", "  #  "}}, // crystal icon for the HUD
-    {'&', {"     ", "## ##", "#####", "#####", " ### ", "  #  ", "     "}}, // heart icon
-    {'%', {"  #  ", " ### ", "## ##", "#   #", "## ##", " ### ", " ### "}}, // little lantern (life) icon for the HUD
+    {'*', {"  #  ", " ### ", "#####", "#####", "#####", " ### ", "  #  "}}, // This part of the code - crystal icon for the HUD
+    {'&', {"     ", "## ##", "#####", "#####", " ### ", "  #  ", "     "}}, // This part of the code - heart icon
+    {'%', {"  #  ", " ### ", "## ##", "#   #", "## ##", " ### ", " ### "}}, // This part of the code - little lantern (life) icon for the HUD
 };
 
-} // namespace
+} // This part of the code is for the namespace
 
 const char* const* glyph(char c) {
     const char upper = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
@@ -84,8 +84,8 @@ int textWidth(const std::string& text) {
     if (text.empty()) {
         return 0;
     }
-    // Every character advances by the same amount; the last one has no trailing gap.
+    // This part of the code - Every character advances by the same amount; the last one has no trailing gap.
     return static_cast<int>(text.size()) * kAdvance - 1;
 }
 
-} // namespace sr::pixelfont
+} // This part of the code is for the namespace sr::pixelfont
