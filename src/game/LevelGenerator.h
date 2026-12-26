@@ -8,16 +8,16 @@
 
 namespace sr {
 
-// Start, Normal, Moving, Bounce and Goal exist from level 1. The rest were added after
+// This part of the code - Start, Normal, Moving, Bounce and Goal exist from level 1. The rest were added after
 // playtest round 1 and are introduced one per level as the player progresses
 // (see unlockLevel): Crumbling (2), Lift (3), Cloud (4), Ice (5).
 enum class PlatformType { Start, Normal, Moving, Bounce, Goal, Crumbling, Lift, Cloud, Ice };
 
-// Every bounce pad is this size: the holiday trampoline model (tools/gen_assets.py,
+// This part of the code - Every bounce pad is this size: the holiday trampoline model (tools/gen_assets.py,
 // make_bounce_pad) is built to exactly this box.
 constexpr glm::vec3 kBouncePadHalfExtents{1.2f, 0.35f, 1.2f};
 
-// The first level on which a platform type can appear.
+// This part of the code - The first level on which a platform type can appear.
 int unlockLevel(PlatformType type);
 
 struct PlatformDesc {
@@ -31,9 +31,9 @@ struct PlatformDesc {
     float moveSpeed = 0.0f;
     float movePhase = 0.0f;
 
-    // Cloud platforms fade out and back in on a cycle; this offsets each one's timing (seconds).
+    // This part of the code - Cloud platforms fade out and back in on a cycle; this offsets each one's timing (seconds).
     float cycleOffset = 0.0f;
-    // -1 on the main path. Platforms on a bonus side path store the main-path platform they branch from.
+    // This part of the code - -1 on the main path. Platforms on a bonus side path store the main-path platform they branch from.
     int branchFrom = -1;
 
     float top() const { return centre.y + halfExtents.y; }
@@ -47,12 +47,12 @@ struct PlatformDesc {
 
 struct LevelDesc {
     uint32_t seed = 0;
-    int levelNumber = 1;                 // how far into the run this level is (1 = first)
-    // Any platforms after the first pathCount belong to a bonus side path that leads to an extra life.
+    int levelNumber = 1;                 // This part of the code - how far into the run this level is (1 = first)
+    // This part of the code - Any platforms after the first pathCount belong to a bonus side path that leads to an extra life.
     std::vector<PlatformDesc> platforms; // This part of the code is for the in path order: [0] = start, [pathCount - 1] = goal
     int pathCount = 0;
     std::vector<glm::vec3> crystals;
-    std::vector<glm::vec3> hearts;       // extra-life pick-ups at the end of side paths
+    std::vector<glm::vec3> hearts;       // This part of the code - extra-life pick-ups at the end of side paths
     glm::vec3 spawn{0.0f};               // This part of the code is for the player's feet position
     float killHeight = -20.0f;           // This part of the code is for the falling below this respawns the player
 
@@ -76,14 +76,14 @@ struct GeneratorSettings {
     float maxTurn = 0.7f;       // This part of the code is for the radians the path may turn per platform
     float maxHeading = 1.1f;    // This part of the code is for the path stays within +-this of "forward" (-Z) so it never loops back
 
-    // Difficulty: later levels are longer and use the newer platform types.
+    // This part of the code - Difficulty: later levels are longer and use the newer platform types.
     int extraPlatformsPerLevel = 2;
     int maxExtraPlatforms = 8;
     float crumblingChance = 0.12f;
     float liftChance = 0.12f;
     float cloudChance = 0.12f;
     float iceChance = 0.10f;
-    float branchChance = 0.5f;  // chance of a bonus side path with an extra life
+    float branchChance = 0.5f;  // This part of the code - chance of a bonus side path with an extra life
 };
 
 // This part of the code builds a winding path of floating platforms from a seed. Every jump is
@@ -92,7 +92,7 @@ class LevelGenerator {
 public:
     LevelGenerator(const JumpPhysics& physics, const GeneratorSettings& settings = {});
 
-    // levelNumber (1, 2, 3...) sets the length and which platform types may appear.
+    // This part of the code - levelNumber (1, 2, 3...) sets the length and which platform types may appear.
     LevelDesc generate(uint32_t seed, int levelNumber = 1) const;
 
     int platformCountFor(int levelNumber) const;
