@@ -1,5 +1,5 @@
 #version 450 core
-// Flat colour with transparency (blending is enabled while the UI draws).
+// This part of the code - Flat colour with transparency (blending is enabled while the UI draws).
 // Cosy pass: rectangles can have rounded corners. The distance from the pixel to the edge
 // of a rounded rectangle (a signed distance function) fades the last pixel smoothly, so
 // the curve is anti-aliased.
