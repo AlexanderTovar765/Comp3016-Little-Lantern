@@ -82,7 +82,7 @@ void UiRenderer::end() {
     }
     glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
     if (m_vertices.size() > m_capacity) {
-        m_capacity = m_vertices.size() * 2; // this part of the code makes frames grow with headroom
+        m_capacity = m_vertices.size() * 2; // This part of the code - this part of the code makes frames grow with headroom
         glBufferData(GL_ARRAY_BUFFER, m_capacity * sizeof(UiVertex), nullptr, GL_DYNAMIC_DRAW);
     }
     glBufferSubData(GL_ARRAY_BUFFER, 0, m_vertices.size() * sizeof(UiVertex), m_vertices.data());
