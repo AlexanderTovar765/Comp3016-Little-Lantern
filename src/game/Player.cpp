@@ -7,7 +7,7 @@ namespace sr {
 
 namespace {
 
-// Shortest signed difference between two angles, in (-pi, pi].
+// This part of the code - Shortest signed difference between two angles, in (-pi, pi].
 float angleDelta(float from, float to) {
     constexpr float kPi = 3.14159265f;
     float d = std::fmod(to - from + kPi, 2.0f * kPi);
@@ -17,7 +17,7 @@ float angleDelta(float from, float to) {
     return d - kPi;
 }
 
-} // namespace
+} // This part of the code is for the namespace
 
 Player::Player(const JumpPhysics& physics) : m_physics(physics) {}
 
@@ -44,18 +44,18 @@ PlayerEvents Player::update(float dt, const PlayerInput& input,
                             const std::vector<glm::vec3>& colliderDeltas) {
     PlayerEvents events;
 
-    // 1. Ride moving platforms: move with whatever we were standing on.
+    // This part of the code - 1. Ride moving platforms: move with whatever we were standing on.
     if (m_grounded && m_groundIndex >= 0 &&
         m_groundIndex < static_cast<int>(colliderDeltas.size())) {
         m_centre += colliderDeltas[m_groundIndex];
     }
     resolvePenetration(m_centre, m_halfExtents, colliders);
 
-    // 2. Forgiveness timers (coyote time and jump buffering).
+    // This part of the code - 2. Forgiveness timers (coyote time and jump buffering).
     m_jumpBufferTimer = input.jumpPressed ? kJumpBufferTime : std::max(0.0f, m_jumpBufferTimer - dt);
     m_coyoteTimer = m_grounded ? kCoyoteTime : std::max(0.0f, m_coyoteTimer - dt);
 
-    // 3. Horizontal movement relative to the camera's yaw.
+    // This part of the code - 3. Horizontal movement relative to the camera's yaw.
     const float yaw = input.cameraYaw;
     const glm::vec3 forward(-std::sin(yaw), 0.0f, -std::cos(yaw));
     const glm::vec3 right(std::cos(yaw), 0.0f, -std::sin(yaw));
@@ -68,7 +68,7 @@ PlayerEvents Player::update(float dt, const PlayerInput& input,
     const glm::vec2 target(wish.x * m_physics.runSpeed, wish.z * m_physics.runSpeed);
     glm::vec2 horizontal(m_velocity.x, m_velocity.z);
     glm::vec2 diff = target - horizontal;
-    // On ice (low traction) speeding up, slowing down and turning all take much longer.
+    // This part of the code - On ice (low traction) speeding up, slowing down and turning all take much longer.
     const float maxChange = (m_grounded ? kGroundAccel * input.traction : kAirAccel) * dt;
     if (glm::length(diff) > maxChange) {
         diff = glm::normalize(diff) * maxChange;
@@ -83,7 +83,7 @@ PlayerEvents Player::update(float dt, const PlayerInput& input,
         m_facingYaw += angleDelta(m_facingYaw, targetYaw) * turn;
     }
 
-    // 4. Jumping (buffered + coyote) and variable jump height.
+    // This part of the code - 4. Jumping (buffered + coyote) and variable jump height.
     if (m_jumpBufferTimer > 0.0f && m_coyoteTimer > 0.0f) {
         m_velocity.y = m_physics.jumpSpeed;
         m_jumpBufferTimer = 0.0f;
@@ -101,7 +101,7 @@ PlayerEvents Player::update(float dt, const PlayerInput& input,
         m_canCutJump = false;
     }
 
-    // 5. Gravity (semi-implicit Euler) and collision.
+    // This part of the code - 5. Gravity (semi-implicit Euler) and collision.
     m_velocity.y = std::max(m_velocity.y - m_physics.gravity * dt, -m_physics.maxFallSpeed);
     const float fallSpeed = -m_velocity.y;
     const bool wasGrounded = m_grounded;
@@ -117,4 +117,4 @@ PlayerEvents Player::update(float dt, const PlayerInput& input,
     return events;
 }
 
-} // namespace sr
+} // This part of the code is for the namespace sr
