@@ -38,8 +38,8 @@ MeshData cube() {
 MeshData chamferedBox(const glm::vec3& half, float bevel) {
     MeshData mesh;
     const float b = std::min(bevel, 0.45f * std::min(half.x, std::min(half.y, half.z)));
-    const glm::vec3 in = half - glm::vec3(b); // the box with the bevels cut off
-    // Adds a flat polygon (3 or 4 corners) facing `n`, wound counter-clockwise seen from outside.
+    const glm::vec3 in = half - glm::vec3(b); // This part of the code - the box with the bevels cut off
+    // This part of the code - Adds a flat polygon (3 or 4 corners) facing `n`, wound counter-clockwise seen from outside.
     const auto polygon = [&](std::vector<glm::vec3> pts, const glm::vec3& n, bool faceUv, int ua, int va) {
         const glm::vec3 a = pts[0], c = pts[2];
         if (glm::dot(glm::cross(pts[1] - a, c - a), n) < 0.0f) {
@@ -57,7 +57,7 @@ MeshData chamferedBox(const glm::vec3& half, float bevel) {
             mesh.indices.insert(mesh.indices.end(), {base, base + i, base + i + 1});
         }
     };
-    // 6 faces: each a rectangle the size of the inner box, pushed out to the full size.
+    // This part of the code - 6 faces: each a rectangle the size of the inner box, pushed out to the full size.
     for (int axis = 0; axis < 3; ++axis) {
         const int ua = (axis + 1) % 3, va = (axis + 2) % 3;
         for (float s : {-1.0f, 1.0f}) {
@@ -74,8 +74,8 @@ MeshData chamferedBox(const glm::vec3& half, float bevel) {
             polygon(pts, n, true, ua, va);
         }
     }
-    // 12 edges: a thin slanted strip between each pair of neighbouring faces.
-    for (int axis = 0; axis < 3; ++axis) { // the axis the edge runs along
+    // This part of the code - 12 edges: a thin slanted strip between each pair of neighbouring faces.
+    for (int axis = 0; axis < 3; ++axis) { // This part of the code - the axis the edge runs along
         const int a1 = (axis + 1) % 3, a2 = (axis + 2) % 3;
         for (float s1 : {-1.0f, 1.0f}) {
             for (float s2 : {-1.0f, 1.0f}) {
@@ -101,7 +101,7 @@ MeshData chamferedBox(const glm::vec3& half, float bevel) {
             }
         }
     }
-    // 8 corners: a small triangle where three bevels meet.
+    // This part of the code - 8 corners: a small triangle where three bevels meet.
     for (float sx : {-1.0f, 1.0f}) {
         for (float sy : {-1.0f, 1.0f}) {
             for (float sz : {-1.0f, 1.0f}) {
@@ -138,7 +138,7 @@ MeshData plane(float size, int subdivisions) {
 }
 
 float terrainHeight(const PerlinNoise& noise, float x, float z, float heightScale) {
-    // Broad rolling hills plus sharper "ridged" detail for mountains.
+    // This part of the code - Broad rolling hills plus sharper "ridged" detail for mountains.
     const float hills = noise.fbm(x * 0.008f, z * 0.008f, 5);
     const float ridge = 1.0f - std::abs(noise.fbm(x * 0.02f + 31.7f, z * 0.02f - 12.3f, 4));
     return heightScale * (hills + 0.35f * ridge * ridge);
@@ -151,13 +151,13 @@ MeshData terrain(const PerlinNoise& noise, int resolution, float size, float hei
         const float x = v.position.x;
         const float z = v.position.z;
         v.position.y = terrainHeight(noise, x, z, heightScale);
-        // Normal from central differences of the height function.
+        // This part of the code - Normal from central differences of the height function.
         const float hl = terrainHeight(noise, x - eps, z, heightScale);
         const float hr = terrainHeight(noise, x + eps, z, heightScale);
         const float hd = terrainHeight(noise, x, z - eps, heightScale);
         const float hu = terrainHeight(noise, x, z + eps, heightScale);
         v.normal = glm::normalize(glm::vec3(hl - hr, 2.0f * eps, hd - hu));
-        v.uv *= size / 8.0f; // detail texture repeats every 8 units
+        v.uv *= size / 8.0f; // This part of the code - detail texture repeats every 8 units
     }
     return mesh;
 }
