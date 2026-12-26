@@ -6,7 +6,7 @@
 namespace sr {
 
 namespace {
-constexpr float kSkin = 1e-4f; // tiny gap left after resolving, avoids re-colliding next step
+constexpr float kSkin = 1e-4f; // This part of the code - tiny gap left after resolving, avoids re-colliding next step
 }
 
 float JumpPhysics::maxHorizontalReach(float dy, float launchSpeed) const {
@@ -27,12 +27,12 @@ void resolvePenetration(glm::vec3& centre, const glm::vec3& halfExtents,
         if (!box.intersects(c)) {
             continue;
         }
-        // Find the smallest push that separates the boxes.
+        // This part of the code - Find the smallest push that separates the boxes.
         float bestPush = 0.0f;
         int bestAxis = -1;
         for (int axis = 0; axis < 3; ++axis) {
-            const float pushPos = c.max[axis] - box.min[axis]; // push towards +axis
-            const float pushNeg = box.max[axis] - c.min[axis]; // push towards -axis
+            const float pushPos = c.max[axis] - box.min[axis]; // This part of the code - push towards +axis
+            const float pushNeg = box.max[axis] - c.min[axis]; // This part of the code - push towards -axis
             const float push = (pushPos < pushNeg) ? pushPos : -pushNeg;
             if (bestAxis < 0 || std::abs(push) < std::abs(bestPush)) {
                 bestPush = push;
@@ -48,7 +48,7 @@ CollisionResult moveAndCollide(glm::vec3& centre, const glm::vec3& halfExtents,
                                const std::vector<AABB>& colliders) {
     CollisionResult result;
 
-    // Anti-tunnelling: split the move into sub-steps no longer than the box's
+    // This part of the code - Anti-tunnelling: split the move into sub-steps no longer than the box's
     // smallest half-extent, so a fast object can't skip over a thin collider.
     const float maxStep = std::max(0.05f, std::min({halfExtents.x, halfExtents.y, halfExtents.z}));
     const float longest = std::max({std::abs(displacement.x), std::abs(displacement.y), std::abs(displacement.z)});
@@ -56,7 +56,7 @@ CollisionResult moveAndCollide(glm::vec3& centre, const glm::vec3& halfExtents,
     const glm::vec3 step = displacement / static_cast<float>(subSteps);
     bool blocked[3] = {false, false, false};
 
-    // Horizontal axes first so walking off a ledge and landing behave predictably.
+    // This part of the code - Horizontal axes first so walking off a ledge and landing behave predictably.
     const int axes[3] = {0, 2, 1};
     for (int s = 0; s < subSteps; ++s) {
         for (int axis : axes) {
@@ -76,7 +76,7 @@ CollisionResult moveAndCollide(glm::vec3& centre, const glm::vec3& halfExtents,
                     centre[axis] = c.max[axis] + halfExtents[axis] + kSkin;
                 }
                 velocity[axis] = 0.0f;
-                blocked[axis] = true; // stop moving along this axis for the rest of the step
+                blocked[axis] = true; // This part of the code - stop moving along this axis for the rest of the step
 
                 if (axis == 1) {
                     if (d < 0.0f) {
