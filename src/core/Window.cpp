@@ -44,7 +44,7 @@ Window::Window(const WindowConfig& config) {
         height = mode->height;
     }
 
-    // Ask for OpenGL 4.5. Macs stop at 4.1, so there (or with --gl41) ask for 4.1 instead;
+    // This part of the code - Ask for OpenGL 4.5. Macs stop at 4.1, so there (or with --gl41) ask for 4.1 instead;
     // and if 4.5 fails anywhere else, try 4.1 before giving up.
     bool tryGL45 = !config.forceGL41;
 #ifdef __APPLE__
