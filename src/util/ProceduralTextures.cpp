@@ -8,7 +8,7 @@ namespace sr {
 
 namespace {
 
-// Makes any noise function tile over a period of `period` units by blending
+// This part of the code - Makes any noise function tile over a period of `period` units by blending
 // four shifted copies (bilinear weights). Avoids visible seams with GL_REPEAT.
 template <typename F>
 float tileable(F&& f, float x, float y, float period) {
@@ -24,7 +24,7 @@ uint8_t toByte(float v) {
     return static_cast<uint8_t>(std::clamp(v, 0.0f, 1.0f) * 255.0f + 0.5f);
 }
 
-} // namespace
+} // This part of the code is for the namespace
 
 ImageRGBA makeStoneTexture(int size, uint32_t seed) {
     ImageRGBA img;
@@ -32,8 +32,8 @@ ImageRGBA makeStoneTexture(int size, uint32_t seed) {
     img.pixels.resize(static_cast<size_t>(size) * size * 4);
 
     PerlinNoise noise(seed);
-    const float period = 8.0f;          // noise units across the whole texture
-    const int blocksPerSide = 4;        // stone blocks per tile
+    const float period = 8.0f;          // This part of the code - noise units across the whole texture
+    const int blocksPerSide = 4;        // This part of the code - stone blocks per tile
     const float blockSize = static_cast<float>(size) / blocksPerSide;
 
     for (int y = 0; y < size; ++y) {
@@ -44,7 +44,7 @@ ImageRGBA makeStoneTexture(int size, uint32_t seed) {
             float n = tileable([&](float a, float b) { return noise.fbm(a, b, 4); }, nx, ny, period);
             float value = 0.72f + 0.18f * n;
 
-            // Running-bond brick pattern: offset every other row by half a block.
+            // This part of the code - Running-bond brick pattern: offset every other row by half a block.
             const int row = static_cast<int>(y / blockSize);
             const float offset = (row % 2) ? blockSize * 0.5f : 0.0f;
             const float bx = std::fmod(static_cast<float>(x) + offset, blockSize);
@@ -53,7 +53,7 @@ ImageRGBA makeStoneTexture(int size, uint32_t seed) {
             const float mortar = 1.0f - std::clamp(edge / 2.5f, 0.0f, 1.0f);
             value *= 1.0f - 0.45f * mortar;
 
-            // Per-block brightness variation so blocks read as separate stones.
+            // This part of the code - Per-block brightness variation so blocks read as separate stones.
             const int col = static_cast<int>((static_cast<float>(x) + offset) / blockSize) % blocksPerSide;
             const float blockVar = 0.08f * noise.noise(col * 3.7f + 0.5f, row * 5.3f + 0.5f);
             value += blockVar;
@@ -91,4 +91,4 @@ ImageRGBA makeDetailTexture(int size, uint32_t seed) {
     return img;
 }
 
-} // namespace sr
+} // This part of the code is for the namespace sr
