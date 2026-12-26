@@ -7,7 +7,7 @@
 
 namespace sr {
 
-// A model file (e.g. .obj + .mtl) loaded through Assimp. Each Assimp mesh
+// This part of the code - A model file (e.g. .obj + .mtl) loaded through Assimp. Each Assimp mesh
 // becomes one Part carrying its material's diffuse and emissive colours.
 class Model {
 public:
@@ -20,11 +20,11 @@ public:
     explicit Model(const std::string& path);
 
     const std::vector<Part>& parts() const { return m_parts; }
-    const AABB& bounds() const { return m_bounds; } // in model space
+    const AABB& bounds() const { return m_bounds; } // This part of the code - in model space
 
 private:
     std::vector<Part> m_parts;
     AABB m_bounds;
 };
 
-} // namespace sr
+} // This part of the code is for the namespace sr
