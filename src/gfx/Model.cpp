@@ -12,7 +12,7 @@ namespace sr {
 
 Model::Model(const std::string& path) {
     Assimp::Importer importer;
-    // PreTransformVertices bakes the node hierarchy into the vertices, which is
+    // This part of the code - PreTransformVertices bakes the node hierarchy into the vertices, which is
     // all we need for static props and keeps the renderer simple.
     const aiScene* scene = importer.ReadFile(path,
         aiProcess_Triangulate | aiProcess_GenSmoothNormals | aiProcess_JoinIdenticalVertices |
@@ -62,4 +62,4 @@ Model::Model(const std::string& path) {
     m_bounds = {lo, hi};
 }
 
-} // namespace sr
+} // This part of the code is for the namespace sr
