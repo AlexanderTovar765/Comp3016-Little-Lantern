@@ -65,7 +65,7 @@ void Mesh::drawInstanced(GLsizei instanceCount, GLuint baseInstance) const {
         glDrawElementsInstancedBaseInstance(GL_TRIANGLES, m_indexCount, GL_UNSIGNED_INT, nullptr, instanceCount, baseInstance);
         return;
     }
-    // OpenGL 4.1 (macOS) has no baseInstance, so instead the instance attributes are pointed
+    // This part of the code - OpenGL 4.1 (macOS) has no baseInstance, so instead the instance attributes are pointed
     // `baseInstance` entries into the buffer before drawing. Same result, same single draw call.
     pointInstanceAttributes(static_cast<GLintptr>(baseInstance) * static_cast<GLintptr>(sizeof(InstanceData)));
     glDrawElementsInstanced(GL_TRIANGLES, m_indexCount, GL_UNSIGNED_INT, nullptr, instanceCount);
@@ -82,12 +82,12 @@ void Mesh::attachInstanceBuffer(GLuint instanceBuffer) const {
     glBindVertexArray(0);
 }
 
-// Points attribute locations 3-8 at the instance buffer, starting `byteOffset` bytes in.
+// This part of the code - Points attribute locations 3-8 at the instance buffer, starting `byteOffset` bytes in.
 // Expects this mesh's VAO to be bound.
 void Mesh::pointInstanceAttributes(GLintptr byteOffset) const {
     glBindBuffer(GL_ARRAY_BUFFER, m_instanceBuffer);
     const auto at = [byteOffset](size_t member) { return reinterpret_cast<void*>(byteOffset + static_cast<GLintptr>(member)); };
-    // A mat4 attribute occupies four consecutive vec4 locations.
+    // This part of the code - A mat4 attribute occupies four consecutive vec4 locations.
     for (GLuint col = 0; col < 4; ++col) {
         glVertexAttribPointer(3 + col, 4, GL_FLOAT, GL_FALSE, sizeof(InstanceData), at(offsetof(InstanceData, model) + sizeof(glm::vec4) * col));
     }
