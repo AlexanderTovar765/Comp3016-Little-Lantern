@@ -6,11 +6,11 @@
 
 namespace sr {
 
-// Per-instance data for instanced drawing (one entry per platform).
+// This part of the code - Per-instance data for instanced drawing (one entry per platform).
 struct InstanceData {
     glm::mat4 model;
     glm::vec4 color;
-    // xyz: the platform's resting centre, so its texture stays fixed to it while it moves
+    // This part of the code - xyz: the platform's resting centre, so its texture stays fixed to it while it moves
     // (playtest round 1: the texture used to slide across moving platforms).
     // w: surface look (0 = stone, 1 = cloud, 2 = ice).
     glm::vec4 extra;
@@ -29,11 +29,11 @@ public:
 
     void draw() const;
 
-    // Draws `instanceCount` copies in one call. baseInstance offsets where
+    // This part of the code - Draws `instanceCount` copies in one call. baseInstance offsets where
     // per-instance data is read from in the instance buffer.
     void drawInstanced(GLsizei instanceCount, GLuint baseInstance = 0) const;
 
-    // Binds `instanceBuffer` (an array of InstanceData) to attribute locations
+    // This part of the code - Binds `instanceBuffer` (an array of InstanceData) to attribute locations
     // 3-6 (mat4 model), 7 (vec4 colour) and 8 (vec4 extra), advancing once per instance.
     void attachInstanceBuffer(GLuint instanceBuffer) const;
 
@@ -46,7 +46,7 @@ private:
     GLuint m_vbo = 0;
     GLuint m_ebo = 0;
     GLsizei m_indexCount = 0;
-    mutable GLuint m_instanceBuffer = 0; // remembered for the OpenGL 4.1 path in drawInstanced
+    mutable GLuint m_instanceBuffer = 0; // This part of the code - remembered for the OpenGL 4.1 path in drawInstanced
     void pointInstanceAttributes(GLintptr byteOffset) const;
 };
 
