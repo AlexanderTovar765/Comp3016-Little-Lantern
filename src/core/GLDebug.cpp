@@ -15,11 +15,11 @@ void APIENTRY onGLMessage(GLenum, GLenum type, GLuint id, GLenum severity, GLsiz
     std::fprintf(stderr, "[GL %s %u] %s\n", type == GL_DEBUG_TYPE_ERROR ? "ERROR" : "warn", id, message);
 }
 
-} // namespace
+} // This part of the code is for the namespace
 
 void enableGLDebugOutput() {
     if (!GLAD_GL_VERSION_4_3 && !GLAD_GL_KHR_debug) {
-        return; // OpenGL 4.1 (macOS) has no debug output
+        return; // This part of the code - OpenGL 4.1 (macOS) has no debug output
     }
     GLint flags = 0;
     glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
