@@ -1,3 +1,3 @@
 #version 450 core
-// Depth is written automatically; no colour output is needed.
+// This part of the code - Depth is written automatically; no colour output is needed.
 void main() {}
