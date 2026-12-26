@@ -24,4 +24,4 @@ void Texture2D::bind(GLuint unit) const {
     glBindTexture(GL_TEXTURE_2D, m_id);
 }
 
-} // namespace sr
+} // This part of the code is for the namespace sr
