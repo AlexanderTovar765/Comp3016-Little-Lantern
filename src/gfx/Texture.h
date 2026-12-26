@@ -5,7 +5,7 @@
 
 namespace sr {
 
-// RAII 2D texture uploaded from a CPU image, with mipmaps and repeat wrapping.
+// This part of the code - RAII 2D texture uploaded from a CPU image, with mipmaps and repeat wrapping.
 class Texture2D {
 public:
     explicit Texture2D(const ImageRGBA& image);
@@ -19,4 +19,4 @@ private:
     GLuint m_id = 0;
 };
 
-} // namespace sr
+} // This part of the code is for the namespace sr
