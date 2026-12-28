@@ -7,7 +7,7 @@ A cosy, procedurally generated 3D platformer in C++17 and **OpenGL 4.5 (core pro
 **Status: finished (December 2026). This is the final, submitted version of Little Lantern; no further changes are planned.** All 5 milestones are complete, and both playtest rounds were run and acted on. On top of the proposal it gained the Lightkeeper story, the character, the cosy pass, plank platforms, the character's detailed clothes, truly random levels, macOS support, and (from playtest round 2) original music, new sound effects and trampoline bounce pads. My signature ("ALEXANDER TOVAR") is shown on the title screen and HUD.
 
 **Proposal:** submitted and approved on time in Week 7; deviations are listed in [Changes from the proposal](#changes-from-the-proposal).
-**Video walkthrough:** *(https://youtu.be/6kEzYPA5Ln0)*
+**Video walkthrough:** [Watch the video walkthrough](https://youtu.be/6kEzYPA5Ln0)
 
 > *Long ago, the sky folk moved up above the clouds. The nights up here are long and very dark, so lighthouses guide everyone safely home. But every night their fires burn a little lower, and little sparks of light drift away on the wind. You are Little Lantern: gather the stray light, carry it home, and keep the lighthouses glowing.*
 
@@ -283,6 +283,20 @@ The game logic (`sr_core`) contains no OpenGL, which is why it can be tested wit
 
 **Continuous integration:** every push is built and tested automatically by GitHub Actions ([`.github/workflows/build.yml`](.github/workflows/build.yml)): on Windows with Visual Studio, and on Linux with GCC, where the smoke test also runs under a virtual display and the screenshot is kept with the run. The badge at the top shows the latest result.
 
+## Exception handling
+
+Failures that would otherwise crash or silently produce a broken scene are reported with `std::runtime_error` and caught once in `main.cpp`, which prints the message and exits with a non-zero code. Errors thrown this way include:
+
+| Where | What fails |
+|---|---|
+| `core/Window.cpp` | GLFW initialisation, creating an OpenGL 4.5 or 4.1 context, loading OpenGL functions with GLAD |
+| `gfx/Shader.cpp` | Missing shader file, GLSL compile error (with the driver's log), shader link error |
+| `gfx/ShadowMap.cpp` | Incomplete shadow-map framebuffer |
+| `gfx/Model.cpp` | Assimp failing to load an OBJ/MTL model (with Assimp's error string) |
+| `util/Paths.cpp` | `shaders/` not found next to the executable |
+
+Where a missing component shouldn't stop the game, it degrades gracefully instead of throwing: no irrKlang SDK falls back to a silent `IAudio` implementation with a "NO SOUND IN THIS BUILD" notice on the title screen; a GPU without OpenGL 4.5 falls back to 4.1; and `HighScoreTable` ignores damaged or empty `highscores.txt` files (covered by unit tests). Debug builds also print OpenGL errors through `KHR_debug` rather than failing silently.
+
 ## Performance
 
 Two optimisations from the proposal are built in, and both can be checked live: **F5** toggles frustum culling, and the window title shows the FPS, draw calls and how many platforms and models were drawn.
@@ -334,6 +348,18 @@ Playtesting ran in two rounds. Each round tested one build, recorded the results
 | 2 | 22–23 Dec 2026 | `8a7e320` | 2 (1 returning, 1 new) | Done: players wanted music and sound effects that fit the cosy tone (the build was accidentally silent) and couldn't tell bounce pads apart; both acted on ([results](docs/playtesting/round-2-results.md)) |
 
 **Round 1 → round 2 (average ratings out of 5):** enjoyed playing **2.7 → 4.5**, HUD easy to read **3.0 → 5.0**, level layouts fair **3.0 → 4.5**, understood the goal **3.7 → 5.0**. Light was slightly harder to spot (5.0 → 4.0), and controls and camera dipped a little (4.7 → 4.0). The project ended after round 2, so its own fixes weren't playtested again.
+
+## Playtesting reflection
+
+**Who participated:** round 1 had three anonymised peers (T1–T3); round 2 had two — one returning from round 1 and one new. No personal data was recorded beyond those labels.
+
+**What was tested:** each session took about 15 minutes on seed 1, starting from the title screen, with the same 13 rating statements (1–5), a difficulty rating, timings, fall counts and five open questions ([feedback form](docs/playtesting/feedback-form.md)). We looked at goal clarity, controls, jumping, camera, level fairness, HUD readability, platform and light visibility, sound, and enjoyment.
+
+**Feedback received:** round 1's six findings were the camera not facing forward on restart, no lives or score, no new platform types after level 1, sliding textures on moving platforms, no bonus side paths, and ground that clashed with the sky setting. Round 2, played accidentally without sound, asked for cheerful holiday music and sound effects, and bounce pads that look distinct from ordinary platforms. Full ratings and observations are in [round 1 results](docs/playtesting/round-1-results.md) and [round 2 results](docs/playtesting/round-2-results.md).
+
+**Changes implemented:** all six round 1 findings became the *Playtest 1 fixes* commit (`c78d865`), and both round 2 findings were acted on in `b278367` — "Lantern Waltz", 11 rebuilt sound effects, automatic irrKlang discovery with a no-sound warning, and candy-cane trampoline bounce pads. Enjoyment rose from 2.7 to 4.5 out of 5, HUD readability from 3.0 to 5.0, level fairness from 3.0 to 4.5 and goal clarity from 3.7 to 5.0; the returning tester said "This is much better".
+
+**Remaining limitations:** the sample was small (3 then 2 testers), the round 2 build was silent by accident, the round 2 fixes were not playtested a third time, light was slightly harder to spot after the cosy colour pass (5.0 → 4.0), and controls and camera dipped a little (4.7 → 4.0). A third round would check that the music isn't tiring over a long session and that players spot bounce pads before landing on them.
 
 ## Project layout
 
@@ -519,6 +545,15 @@ classDiagram
 *Each shaded box is a source folder. Filled diamond: owns. Hollow triangle: implements. Dashed arrow: uses.* GitHub draws this diagram automatically from the text.
 
 The main loop runs the game logic at a **fixed 120 Hz** and renders as fast as the screen allows, blending between the last two physics states. That keeps jumps identical on every machine and lets the tests replay physics exactly.
+
+## Game programming patterns
+
+- **Layered architecture / separation of concerns:** `game/` has no OpenGL and builds as `sr_core`, `gfx/` turns a `RenderScene` into draw calls, and `app/` owns the window, loop and screens. Keeping game rules independent of rendering is what makes the 55 unit tests possible without a window.
+- **Game loop with a fixed timestep:** `App` steps the physics at 120 Hz and interpolates rendering between steps, so the game plays the same at any frame rate.
+- **State machines:** the screens (title, story, instructions, playing, game over, level complete), `RunState` (lives, score, seed, level) and the `Lighthouse` (burning, out, ignited) are explicit states with defined transitions, which also makes their behaviour unit-testable.
+- **Strategy / dependency inversion:** `IAudio` separates the game from its audio backend — `IrrKlangAudio` on Windows, `MacAudio` on macOS, and a silent fallback when no SDK is present — so gameplay code never names a sound library.
+- **Flyweight / instanced rendering:** all platforms share one cube mesh, and platform and plank transforms are packed into an instance buffer so hundreds of pieces draw in one call per pass. `RenderScene` acts as a per-frame snapshot passed down to `Renderer`.
+- **Composition for animation:** the character's moving parts (lantern on a pendulum, scarf tails, blinking eyes) are separate models with their own matrices on top of the body's, avoiding a skeleton while keeping each part testable (`game/Pendulum`).
 
 ## Roadmap
 
