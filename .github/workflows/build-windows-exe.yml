@@ -1,1 +1,49 @@
+# SkywardRuins.exe + irrKlang DLLs + shaders/ + assets/.
+# Run it from Actions -> "Build Windows exe" -> Run workflow, then download
+# "LittleLantern-Windows-exe" (a .zip) from the run's Artifacts section.
+
+name: Build Windows exe
+
+on:
+  workflow_dispatch: # run by hand from the Actions tab whenever you need the .exe
+
+jobs:
+  windows-exe:
+    name: Windows Release exe (Visual Studio 2022)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # irrKlang 1.6.0 from its public GitHub mirror; the SDK is not committed to git
+      # because of its licence, so each machine fetches its own copy.
+      - name: Fetch irrKlang SDK
+        shell: pwsh
+        run: |
+          $tmp = Join-Path $env:RUNNER_TEMP "irrklang"
+          New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+          Invoke-WebRequest -Uri "https://codeload.github.com/jonas2602/irrKlang/zip/refs/heads/master" -OutFile "$tmp\irrklang.zip"
+          Expand-Archive -Path "$tmp\irrklang.zip" -DestinationPath $tmp -Force
+          $sdk = Join-Path $tmp "irrKlang-master"
+          New-Item -ItemType Directory -Force -Path "external\irrKlang\include", "external\irrKlang\lib", "external\irrKlang\bin" | Out-Null
+          Copy-Item "$sdk\include\*" "external\irrKlang\include" -Recurse -Force
+          Copy-Item "$sdk\lib\Winx64-visualStudio\irrKlang.lib" "external\irrKlang\lib" -Force
+          Copy-Item "$sdk\bin\winx64-visualStudio\*.dll" "external\irrKlang\bin" -Force
+
+      - name: Configure (Visual Studio 2022, x64)
+        run: cmake -S . -B build -A x64
+
+      - name: Build Release
+        run: cmake --build build --config Release --parallel
+
+      - name: Unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      # build/Release contains SkywardRuins.exe, irrklang.dll, ikpFlac.dll,
+      # ikpMP3.dll, shaders/ and assets/ (copied by CMake on build).
+      - name: Upload runnable folder
+        uses: actions/upload-artifact@v4
+        with:
+          name: LittleLantern-Windows-exe
+          path: build/Release/
+          if-no-files-found: error
 
