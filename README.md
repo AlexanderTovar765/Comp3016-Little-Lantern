@@ -7,7 +7,7 @@ A cosy, procedurally generated 3D platformer in C++17 and **OpenGL 4.5 (core pro
 **Status: finished (December 2026). This is the final, submitted version of Little Lantern; no further changes are planned.** All 5 milestones are complete, and both playtest rounds were run and acted on. On top of the proposal it gained the Lightkeeper story, the character, the cosy pass, plank platforms, the character's detailed clothes, truly random levels, macOS support, and (from playtest round 2) original music, new sound effects and trampoline bounce pads. My signature ("ALEXANDER TOVAR") is shown on the title screen and HUD.
 
 **Proposal:** submitted and approved on time in Week 7; deviations are listed in [Changes from the proposal](#changes-from-the-proposal).
-**Video walkthrough:** *(paste the unlisted YouTube URL here before submitting)*
+**Video walkthrough:** *(https://youtu.be/6kEzYPA5Ln0)*
 
 > *Long ago, the sky folk moved up above the clouds. The nights up here are long and very dark, so lighthouses guide everyone safely home. But every night their fires burn a little lower, and little sparks of light drift away on the wind. You are Little Lantern: gather the stray light, carry it home, and keep the lighthouses glowing.*
 
